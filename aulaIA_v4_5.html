@@ -1,0 +1,1827 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AulaIA</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;background:#F1F5F9;color:#1E293B;height:100vh;overflow:hidden;display:flex;flex-direction:column}
+.auth-bg{position:fixed;inset:0;background:linear-gradient(135deg,#0F172A 0%,#1E3A5F 100%);display:flex;align-items:center;justify-content:center;z-index:100}
+.auth-card{background:white;border-radius:16px;padding:2rem;width:490px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.auth-logo{font-size:28px;font-weight:800;letter-spacing:-1px;margin-bottom:4px}.auth-logo span{color:#2563EB}
+.auth-sub{font-size:13px;color:#64748B;margin-bottom:1.25rem;line-height:1.65}
+.step-ind{display:flex;gap:6px;margin-bottom:1.5rem}
+.step{flex:1;height:3px;border-radius:99px;background:#E2E8F0}.step.done{background:#2563EB}
+.phone-row{display:flex;gap:.5rem}
+.phone-row select{flex:0 0 128px;width:128px}
+.phone-row input{flex:1}
+.otp-status{border-radius:12px;padding:1.1rem;text-align:center;margin:1rem 0}
+.otp-status.sending{background:#EFF6FF;border:1.5px solid #93C5FD}
+.otp-status.sent{background:#F0FDF4;border:1.5px solid #86EFAC}
+.otp-status.error{background:#FEF2F2;border:1.5px solid #FCA5A5}
+.otp-icon{font-size:36px;margin-bottom:.4rem}
+.otp-txt{font-size:13px;font-weight:500}.otp-sub{font-size:12px;color:#64748B;margin-top:.25rem}
+#app{display:none;flex:1;height:100vh;overflow:hidden}
+#sidebar{width:232px;min-width:232px;background:#0F172A;color:#94A3B8;display:flex;flex-direction:column;height:100%}
+.sidebar-logo{padding:1.25rem;border-bottom:1px solid #1E293B}
+.sb-brand{font-size:20px;font-weight:800;color:white;letter-spacing:-.5px}.sb-brand span{color:#3B82F6}
+.sb-teacher{font-size:12px;color:#64748B;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-subject{font-size:11px;color:#334155;margin-top:2px}
+nav{padding:.6rem .5rem;flex:1;overflow-y:auto}
+.nav-item{display:flex;align-items:center;gap:10px;padding:.55rem .75rem;border-radius:7px;color:#64748B;cursor:pointer;font-size:13px;border:none;background:none;width:100%;text-align:left;transition:all .15s;margin-bottom:2px}
+.nav-item:hover{background:#1E293B;color:#CBD5E1}
+.nav-item.active{background:#2563EB;color:white}
+.nav-icon{font-size:15px;width:18px;text-align:center;flex-shrink:0}
+.sb-bottom{padding:.6rem .5rem;border-top:1px solid #1E293B}
+#main{flex:1;overflow-y:auto;padding:1.5rem;background:#F1F5F9}
+.page{display:none}.page.active{display:block}
+.page-hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.5rem;flex-wrap:wrap;gap:.5rem}
+.page-hdr h1{font-size:20px;font-weight:700;color:#0F172A}
+.page-hdr p{font-size:12px;color:#64748B;margin-top:3px}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem}
+.stat-card{background:white;border-radius:10px;border:1px solid #E2E8F0;padding:1rem}
+.stat-label{font-size:11px;color:#64748B;margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em}
+.stat-value{font-size:26px;font-weight:700;color:#0F172A}
+.card{background:white;border-radius:10px;border:1px solid #E2E8F0;padding:1.25rem;margin-bottom:1rem}
+.card-title{font-size:14px;font-weight:600;color:#0F172A;margin-bottom:1rem}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:.5rem .7rem;font-weight:500;color:#64748B;border-bottom:1px solid #E2E8F0;font-size:11px;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+td{padding:.5rem .7rem;border-bottom:1px solid #F8FAFC;color:#334155;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#FAFAFA}
+.form-group{margin-bottom:.85rem}
+label{display:block;font-size:12px;font-weight:500;color:#475569;margin-bottom:4px}
+input,textarea,select{width:100%;padding:.45rem .7rem;border:1px solid #CBD5E1;border-radius:7px;font-size:13px;color:#1E293B;background:white;outline:none;transition:border-color .15s;font-family:inherit}
+input:focus,textarea:focus,select:focus{border-color:#2563EB;box-shadow:0 0 0 3px #EFF6FF}
+input[readonly]{background:#F8FAFC;color:#64748B}
+textarea{resize:vertical;min-height:72px;line-height:1.5}
+.btn{padding:.45rem .9rem;border-radius:7px;font-size:13px;font-weight:500;cursor:pointer;border:none;transition:all .15s;font-family:inherit;display:inline-flex;align-items:center;gap:5px}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:#2563EB;color:white}.btn-primary:hover{background:#1D4ED8}
+.btn-secondary{background:#F1F5F9;color:#475569;border:1px solid #E2E8F0}.btn-secondary:hover{background:#E2E8F0}
+.btn-success{background:#059669;color:white}.btn-success:hover{background:#047857}
+.btn-danger{background:#EF4444;color:white}.btn-danger:hover{background:#DC2626}
+.btn-wa{background:#25D366;color:white;border:none}.btn-wa:hover{background:#1ebe5b}
+.btn-sm{padding:.3rem .6rem;font-size:12px}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:500;white-space:nowrap}
+.badge-blue{background:#EFF6FF;color:#1D4ED8}
+.badge-green{background:#ECFDF5;color:#047857}
+.badge-amber{background:#FFFBEB;color:#B45309}
+.badge-red{background:#FEF2F2;color:#B91C1C}
+.badge-gray{background:#F1F5F9;color:#475569}
+.badge-purple{background:#F5F3FF;color:#6D28D9}
+.badge-orange{background:#FFF7ED;color:#C2410C}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem}
+.full{grid-column:1/-1}
+.chart-wrap{position:relative;height:185px}
+.empty-state{text-align:center;padding:2rem 1rem;color:#94A3B8}
+.filter-bar{display:flex;gap:.6rem;margin-bottom:1rem;flex-wrap:wrap;align-items:center}
+.filter-bar input,.filter-bar select{width:auto;flex:0 0 auto}
+#toast{position:fixed;bottom:1.25rem;right:1.25rem;background:#0F172A;color:white;padding:.65rem 1rem;border-radius:8px;font-size:13px;display:none;z-index:9999;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+.spinner{width:18px;height:18px;border:2px solid #E2E8F0;border-top-color:#2563EB;border-radius:50%;animation:spin .8s linear infinite;flex-shrink:0;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.info-box{background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;padding:.75rem 1rem;font-size:12px;color:#1D4ED8;margin-bottom:1rem;line-height:1.65}
+.warn-box{background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;padding:.75rem 1rem;font-size:12px;color:#92400E;margin-bottom:.75rem;line-height:1.65}
+.success-box{background:#F0FDF4;border:1px solid #86EFAC;border-radius:8px;padding:.75rem 1rem;font-size:12px;color:#047857;margin-bottom:.75rem}
+.feedback-box{font-size:13px;color:#334155;line-height:1.65;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:.75rem;white-space:pre-wrap}
+.divider{height:1px;background:#E2E8F0;margin:1rem 0}
+.progress-bar{height:8px;background:#E2E8F0;border-radius:99px;overflow:hidden;margin-top:6px}
+.progress-fill{height:100%;border-radius:99px;transition:width .4s ease}
+/* DATES PANEL */
+.dates-panel{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:1rem;margin-top:.25rem}
+.date-row{display:flex;align-items:center;gap:.75rem;padding:.5rem 0;border-bottom:1px solid #E2E8F0}
+.date-row:last-child{border-bottom:none}
+.date-icon{font-size:18px;width:24px;text-align:center;flex-shrink:0}
+.date-info{flex:1}
+.date-label{font-size:12px;font-weight:600;color:#374151}
+.date-val{font-size:13px;color:#1E293B}
+.date-score{font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;white-space:nowrap;flex-shrink:0}
+/* EXCEPTIONS */
+.exception-row{display:flex;gap:.5rem;align-items:center;padding:.6rem .75rem;border:1px solid #E2E8F0;border-radius:8px;margin-bottom:.5rem;background:white;font-size:13px;flex-wrap:wrap}
+.exception-row select,.exception-row input{flex:1;min-width:100px}
+/* SCOPE RADIO */
+.scope-radio{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1rem}
+.scope-opt{flex:1;min-width:130px;border:1.5px solid #E2E8F0;border-radius:8px;padding:.6rem .7rem;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:13px;transition:all .15s;user-select:none}
+.scope-opt:hover{border-color:#93C5FD;background:#EFF6FF}
+.scope-opt.selected{border-color:#2563EB;background:#EFF6FF;color:#1D4ED8;font-weight:500}
+/* TABS */
+.tabs{display:flex;border-bottom:1px solid #E2E8F0;margin-bottom:1rem}
+.tab{padding:.5rem 1rem;font-size:13px;font-weight:500;color:#64748B;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab:hover{color:#1E293B}
+.tab.active{color:#2563EB;border-bottom-color:#2563EB}
+.tab-panel{display:none}.tab-panel.active{display:block}
+/* BATCH */
+.batch-row{display:flex;align-items:center;gap:.5rem;padding:.45rem .7rem;border-bottom:1px solid #F1F5F9;font-size:13px}
+.batch-row:last-child{border-bottom:none}
+.batch-name{min-width:160px}
+.batch-status{font-size:16px;width:22px;text-align:center;flex-shrink:0}
+/* FILE */
+.file-drop{border:1.5px dashed #CBD5E1;border-radius:8px;padding:.9rem;text-align:center;font-size:13px;color:#64748B;cursor:pointer;transition:all .15s;background:#FAFAFA}
+.file-drop:hover{border-color:#2563EB;background:#EFF6FF;color:#2563EB}
+.file-att{display:flex;align-items:center;gap:.5rem;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;padding:.45rem .7rem;font-size:13px;color:#1D4ED8}
+</style>
+</head>
+<body>
+
+<!-- ════════ AUTH ════════ -->
+<div id="auth-screen" class="auth-bg">
+ <div class="auth-card">
+
+  <!-- Step 1: phone -->
+  <div id="auth-step1">
+   <div class="step-ind"><div class="step done"></div><div class="step"></div><div class="step"></div></div>
+   <div class="auth-logo">Aula<span>IA</span></div>
+   <div class="auth-sub">Ingresa tu número celular para recibir el código de acceso directamente en WhatsApp.</div>
+   <div id="callmebot-notice" class="warn-box" style="display:none">
+    ⚠️ <strong>Primera vez:</strong> Para el envío automático, primero configura CallMeBot en el paso de Configuración. Por ahora se abrirá WhatsApp para que envíes el código manualmente.
+   </div>
+   <div class="form-group">
+    <label>País y número celular</label>
+    <div class="phone-row">
+     <select id="country-code">
+      <option value="52" selected>🇲🇽 +52 México</option>
+      <option value="1">🇺🇸 +1 EUA/CAN</option>
+      <option value="54">🇦🇷 +54 Argentina</option>
+      <option value="55">🇧🇷 +55 Brasil</option>
+      <option value="56">🇨🇱 +56 Chile</option>
+      <option value="57">🇨🇴 +57 Colombia</option>
+      <option value="506">🇨🇷 +506 Costa Rica</option>
+      <option value="593">🇪🇨 +593 Ecuador</option>
+      <option value="503">🇸🇻 +503 El Salvador</option>
+      <option value="502">🇬🇹 +502 Guatemala</option>
+      <option value="504">🇭🇳 +504 Honduras</option>
+      <option value="505">🇳🇮 +505 Nicaragua</option>
+      <option value="507">🇵🇦 +507 Panamá</option>
+      <option value="51">🇵🇪 +51 Perú</option>
+      <option value="598">🇺🇾 +598 Uruguay</option>
+      <option value="58">🇻🇪 +58 Venezuela</option>
+      <option value="34">🇪🇸 +34 España</option>
+     </select>
+     <input id="login-phone" type="tel" placeholder="Número (10 dígitos)" maxlength="15" style="font-size:15px">
+    </div>
+   </div>
+   <div class="form-group" id="name-field">
+    <label>Nombre completo <span style="color:#94A3B8">(solo primer acceso)</span></label>
+    <input id="login-name" placeholder="Tu nombre completo">
+   </div>
+   <button class="btn btn-wa" style="width:100%;padding:.65rem;font-size:14px;justify-content:center" onclick="requestOTP()">
+    💬 Enviar código de acceso
+   </button>
+   <p style="font-size:11px;color:#94A3B8;text-align:center;margin-top:.6rem">El código llega automáticamente por WhatsApp si tienes CallMeBot configurado</p>
+  </div>
+
+  <!-- Step 2: verify code -->
+  <div id="auth-step2" style="display:none">
+   <div class="step-ind"><div class="step done"></div><div class="step done"></div><div class="step"></div></div>
+   <div class="auth-logo">Aula<span>IA</span></div>
+   <div class="otp-status sending" id="otp-status-box">
+    <div class="otp-icon" id="otp-icon">⏳</div>
+    <div class="otp-txt" id="otp-txt">Enviando código...</div>
+    <div class="otp-sub" id="otp-sub">Espera un momento</div>
+   </div>
+   <div class="form-group">
+    <label>Ingresa el código de 6 dígitos</label>
+    <input id="otp-input" type="text" maxlength="6" placeholder="000000" style="font-size:24px;letter-spacing:8px;text-align:center;padding:.65rem" oninput="this.value=this.value.replace(/\D/g,'');if(this.value.length===6)verifyOTP()">
+   </div>
+   <button class="btn btn-primary" style="width:100%;padding:.65rem;justify-content:center" onclick="verifyOTP()">Verificar y entrar →</button>
+   <div style="display:flex;gap:.5rem;margin-top:.5rem">
+    <button class="btn btn-secondary" style="flex:1;justify-content:center" onclick="goStep1()">← Atrás</button>
+    <button class="btn btn-wa" style="flex:1;justify-content:center" onclick="resendOTP()">🔄 Reenviar</button>
+   </div>
+  </div>
+
+  <!-- Step 3: first-time profile -->
+  <div id="auth-step3" style="display:none">
+   <div class="step-ind"><div class="step done"></div><div class="step done"></div><div class="step done"></div></div>
+   <div class="auth-logo">Aula<span>IA</span></div>
+   <div class="auth-sub">¡Bienvenido! Completa tu perfil para comenzar.</div>
+   <div class="grid2">
+    <div class="form-group"><label>Materia que imparte *</label><input id="s-subject" placeholder="Ej. Herramientas Tecnológicas"></div>
+    <div class="form-group"><label>Semestre actual</label><input id="s-semester" placeholder="Ej. 2025-B"></div>
+    <div class="form-group"><label>Correo electrónico</label><input type="email" id="s-email"></div>
+    <div class="form-group"><label>Departamento / Facultad</label><input id="s-dept" placeholder="Ej. Contabilidad"></div>
+   </div>
+   <button class="btn btn-primary" style="width:100%;padding:.65rem;justify-content:center" onclick="finishSetup()">Comenzar →</button>
+  </div>
+
+ </div>
+</div>
+
+<!-- ════════ APP ════════ -->
+<div id="app">
+ <div id="sidebar">
+  <div class="sidebar-logo">
+   <div class="sb-brand">Aula<span>IA</span></div>
+   <div class="sb-teacher" id="sb-teacher">—</div>
+   <div class="sb-subject" id="sb-subject">—</div>
+  </div>
+  <nav>
+   <button class="nav-item active" id="n-dashboard" onclick="go('dashboard')"><span class="nav-icon">📊</span>Dashboard</button>
+   <button class="nav-item" id="n-students" onclick="go('students')"><span class="nav-icon">👥</span>Alumnos</button>
+   <button class="nav-item" id="n-assignments" onclick="go('assignments')"><span class="nav-icon">📋</span>Tareas / Exámenes</button>
+   <button class="nav-item" id="n-grading" onclick="go('grading')"><span class="nav-icon">✨</span>Calificar con IA</button>
+   <button class="nav-item" id="n-reports" onclick="go('reports')"><span class="nav-icon">📁</span>Reportes</button>
+  </nav>
+  <div class="sb-bottom">
+   <button class="nav-item" id="n-settings" onclick="go('settings')"><span class="nav-icon">⚙️</span>Configuración</button>
+   <button class="nav-item" onclick="logout()"><span class="nav-icon">🔒</span>Cerrar sesión</button>
+  </div>
+ </div>
+
+ <div id="main">
+
+  <!-- ── DASHBOARD ── -->
+  <div id="page-dashboard" class="page active">
+   <div class="page-hdr"><div><h1 id="dash-title">Bienvenido</h1><p id="dash-sub"></p></div></div>
+   <div class="stats-grid">
+    <div class="stat-card"><div class="stat-label">Alumnos</div><div class="stat-value" id="st-students">0</div></div>
+    <div class="stat-card"><div class="stat-label">Tareas</div><div class="stat-value" id="st-assignments">0</div></div>
+    <div class="stat-card"><div class="stat-label">Calificadas</div><div class="stat-value" id="st-grades">0</div></div>
+    <div class="stat-card"><div class="stat-label">Promedio gral.</div><div class="stat-value" id="st-avg">—</div></div>
+   </div>
+   <div class="grid2" style="margin-bottom:1rem">
+    <div class="card"><div class="card-title">Promedio por grupo</div><div class="chart-wrap"><canvas id="chart-groups"></canvas></div></div>
+    <div class="card"><div class="card-title">Distribución de calificaciones</div><div class="chart-wrap"><canvas id="chart-dist"></canvas></div></div>
+   </div>
+   <div class="card"><div class="card-title">Últimas calificaciones</div>
+    <table><thead><tr><th>Alumno</th><th>Grupo</th><th>Tarea</th><th>Calificación</th><th>Tipo entrega</th><th>Fecha</th></tr></thead>
+    <tbody id="dash-recent"></tbody></table>
+   </div>
+  </div>
+
+  <!-- ── STUDENTS ── -->
+  <div id="page-students" class="page">
+   <div class="page-hdr">
+    <div><h1>Alumnos</h1><p>Gestiona el listado por grupo y semestre</p></div>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+     <button class="btn btn-secondary btn-sm" onclick="document.getElementById('xlsx-input').click()">📥 Importar Excel</button>
+     <button class="btn btn-danger btn-sm" onclick="showDeleteGroupModal()">🗑️ Borrar grupo</button>
+     <button class="btn btn-primary btn-sm" onclick="toggleStudentForm(true)">+ Agregar alumno</button>
+     <input type="file" id="xlsx-input" accept=".xlsx,.xls,.csv" style="display:none" onchange="importStudentsXlsx(this)">
+    </div>
+   </div>
+   <div class="info-box">📋 <strong>Formato Excel para importación:</strong> A=Nombre completo, B=Grupo, C=Semestre, D=Correo institucional, E=Número de control, F=Correo personal (encabezado en fila 1)</div>
+   <div class="card" id="student-form-card" style="display:none">
+    <div class="card-title">Agregar alumno</div>
+    <div class="grid2">
+     <div class="form-group"><label>Nombre completo *</label><input id="ns-name"></div>
+     <div class="form-group"><label>Grupo / Salón *</label><input id="ns-group" placeholder="Ej. CA-3A"></div>
+     <div class="form-group"><label>Semestre</label><input id="ns-sem"></div>
+     <div class="form-group"><label>Número de control</label><input id="ns-ctrl"></div>
+     <div class="form-group"><label>Correo institucional</label><input type="email" id="ns-email-inst" placeholder="alumno@universidad.edu.mx"></div>
+     <div class="form-group"><label>Correo personal</label><input type="email" id="ns-email" placeholder="ejemplo@gmail.com"></div>
+    </div>
+    <div style="display:flex;gap:.5rem">
+     <button class="btn btn-primary" onclick="addStudent()">Guardar</button>
+     <button class="btn btn-secondary" onclick="toggleStudentForm(false)">Cancelar</button>
+    </div>
+   </div>
+   <!-- DUPLICATE IMPORT MODAL -->
+   <div class="card" id="dup-import-card" style="display:none;border-color:#FDE68A">
+    <div class="card-title" style="color:#B45309">⚠️ Alumnos duplicados detectados</div>
+    <div id="dup-import-summary" style="font-size:13px;color:#475569;margin-bottom:.75rem"></div>
+    <div id="dup-import-list" style="max-height:200px;overflow-y:auto;border:1px solid #E2E8F0;border-radius:8px;margin-bottom:.75rem;font-size:13px"></div>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+     <button class="btn btn-primary" onclick="confirmImport('replace')">🔄 Reemplazar duplicados</button>
+     <button class="btn btn-success" onclick="confirmImport('skip')">➕ Solo agregar nuevos</button>
+     <button class="btn btn-secondary" onclick="cancelImport()">✕ Cancelar importación</button>
+    </div>
+   </div>
+   <div class="card" id="edit-student-card" style="display:none">
+    <div class="card-title">✏️ Editar alumno</div>
+    <input type="hidden" id="es-id">
+    <div class="grid2">
+     <div class="form-group"><label>Nombre completo *</label><input id="es-name"></div>
+     <div class="form-group"><label>Grupo / Salón *</label><input id="es-group"></div>
+     <div class="form-group"><label>Semestre</label><input id="es-sem"></div>
+     <div class="form-group"><label>Número de control</label><input id="es-ctrl"></div>
+     <div class="form-group"><label>Correo institucional</label><input type="email" id="es-email-inst" placeholder="alumno@universidad.edu.mx"></div>
+     <div class="form-group"><label>Correo personal</label><input type="email" id="es-email" placeholder="ejemplo@gmail.com"></div>
+    </div>
+    <div style="display:flex;gap:.5rem">
+     <button class="btn btn-primary" onclick="saveEditStudent()">💾 Guardar cambios</button>
+     <button class="btn btn-secondary" onclick="closeEditStudent()">Cancelar</button>
+    </div>
+   </div>
+   <!-- DELETE GROUP MODAL -->
+   <div class="card" id="del-group-card" style="display:none;border-color:#FCA5A5">
+    <div class="card-title" style="color:#EF4444">🗑️ Borrar grupo completo</div>
+    <div class="warn-box">Esta acción eliminará todos los alumnos del grupo seleccionado y sus calificaciones. No se puede deshacer.</div>
+    <div class="form-group">
+     <label>Selecciona el grupo a eliminar</label>
+     <select id="del-group-select" onchange="previewDeleteGroup()"><option value="">— Seleccionar grupo —</option></select>
+    </div>
+    <div id="del-group-preview" style="font-size:13px;color:#64748B;margin-bottom:.75rem"></div>
+    <div style="display:flex;gap:.5rem">
+     <button class="btn btn-danger" onclick="confirmDeleteGroup()">Eliminar grupo</button>
+     <button class="btn btn-secondary" onclick="document.getElementById('del-group-card').style.display='none'">Cancelar</button>
+    </div>
+   </div>
+   <div class="card">
+    <div class="filter-bar">
+     <select id="sf-group" style="width:140px" onchange="renderStudents()"><option value="">Todos los grupos</option></select>
+     <select id="sf-sem" style="width:140px" onchange="renderStudents()"><option value="">Todos los semestres</option></select>
+     <span id="sf-count" style="font-size:12px;color:#94A3B8;margin-left:auto"></span>
+    </div>
+    <table><thead><tr><th>Nombre</th><th>Grupo</th><th>Semestre</th><th>Correo institucional</th><th>Correo personal</th><th>Control</th><th>Promedio</th><th>Acciones</th></tr></thead>
+    <tbody id="students-tbody"></tbody></table>
+   </div>
+  </div>
+
+  <!-- ── ASSIGNMENTS ── -->
+  <div id="page-assignments" class="page">
+   <div class="page-hdr">
+    <div><h1>Tareas / Exámenes / Quizes</h1><p>Crea y gestiona actividades del semestre</p></div>
+    <button class="btn btn-primary btn-sm" onclick="toggleAssignForm(true)">+ Nueva actividad</button>
+   </div>
+
+   <div class="card" id="assign-form-card" style="display:none">
+    <div class="card-title">Nueva tarea / examen / quiz</div>
+    <div class="grid2">
+     <div class="form-group full">
+      <label>Tipo de actividad</label>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+       <label style="display:flex;align-items:center;gap:5px;font-weight:normal;cursor:pointer"><input type="radio" name="act-type" value="tarea" checked> 📋 Tarea</label>
+       <label style="display:flex;align-items:center;gap:5px;font-weight:normal;cursor:pointer"><input type="radio" name="act-type" value="examen"> 📝 Examen</label>
+       <label style="display:flex;align-items:center;gap:5px;font-weight:normal;cursor:pointer"><input type="radio" name="act-type" value="quiz"> ⚡ Quiz</label>
+       <label style="display:flex;align-items:center;gap:5px;font-weight:normal;cursor:pointer"><input type="radio" name="act-type" value="proyecto"> 🗂 Proyecto</label>
+      </div>
+     </div>
+     <div class="form-group full"><label>Título de la actividad *</label><input id="na-title" placeholder="Ej. Balance General Empresa XYZ"></div>
+
+     <!-- Dates row -->
+     <div class="form-group">
+      <label>Fecha de asignación</label>
+      <input type="date" id="na-date" oninput="autoFillDueDate()">
+     </div>
+     <div class="form-group">
+      <label>Fecha de entrega</label>
+      <input type="date" id="na-due" oninput="recalcDates()">
+     </div>
+
+     <!-- AUTO-CALCULATED DATES PANEL -->
+     <div class="full" id="dates-panel" style="display:none">
+      <div class="dates-panel">
+       <div style="font-size:12px;font-weight:600;color:#475569;margin-bottom:.6rem">📅 Fechas y calificaciones máximas por tipo de entrega</div>
+       <div class="date-row">
+        <div class="date-icon">✅</div>
+        <div class="date-info">
+         <div class="date-label">Entrega a tiempo</div>
+         <div class="date-val" id="dp-ontime">—</div>
+        </div>
+        <div class="date-score" style="background:#ECFDF5;color:#047857" id="dp-ontime-score">100 pts</div>
+       </div>
+       <div class="date-row">
+        <div class="date-icon">⏰</div>
+        <div class="date-info">
+         <div class="date-label">Entrega extemporánea <span style="font-weight:400;color:#64748B">(1 día después)</span></div>
+         <div class="date-val" id="dp-late">—</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:.4rem">
+         <span style="font-size:12px;color:#64748B">Máx:</span>
+         <input type="number" id="dp-late-max" style="width:62px;padding:.3rem .4rem;font-size:13px;font-weight:600;color:#B45309" min="0" max="100" oninput="updateDatePanel()">
+         <span style="font-size:12px;color:#64748B">pts</span>
+        </div>
+       </div>
+       <div class="date-row">
+        <div class="date-icon">🕐</div>
+        <div class="date-info">
+         <div class="date-label">
+          Período de gracia
+          <span style="font-weight:400;color:#64748B">(hasta </span>
+          <input type="number" id="dp-grace-days" style="width:42px;padding:.15rem .3rem;font-size:12px;display:inline-block;margin:0 2px" min="1" max="30" oninput="recalcDates()">
+          <span style="font-weight:400;color:#64748B"> días después)</span>
+         </div>
+         <div class="date-val" id="dp-grace">—</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:.4rem">
+         <span style="font-size:12px;color:#64748B">Máx:</span>
+         <input type="number" id="dp-grace-max" style="width:62px;padding:.3rem .4rem;font-size:13px;font-weight:600;color:#C2410C" min="0" max="100" oninput="updateDatePanel()">
+         <span style="font-size:12px;color:#64748B">pts</span>
+        </div>
+       </div>
+       <div class="date-row">
+        <div class="date-icon">🚫</div>
+        <div class="date-info">
+         <div class="date-label">Fuera de período</div>
+         <div class="date-val" id="dp-after">Después del período de gracia</div>
+        </div>
+        <div class="date-score" style="background:#FEF2F2;color:#B91C1C">0 pts</div>
+       </div>
+       <div style="margin-top:.75rem;font-size:11px;color:#94A3B8">
+        💡 Estos valores se toman de la configuración global. Puedes cambiarlos para esta tarea y también agregar excepciones por alumno o grupo.
+       </div>
+      </div>
+     </div>
+
+     <!-- Exceptions per student/group -->
+     <div class="full" id="exceptions-wrap" style="display:none">
+      <div class="form-group">
+       <label>Excepciones por alumno o grupo (fechas/calificaciones personalizadas)</label>
+       <div id="exceptions-list"></div>
+       <button class="btn btn-secondary btn-sm" onclick="addException()" style="margin-top:.4rem">+ Agregar excepción</button>
+      </div>
+     </div>
+
+     <div class="form-group"><label>Puntaje máximo</label><input type="number" id="na-max" value="100" min="1"></div>
+     <div class="form-group"><label>Semestre</label><input id="na-sem"></div>
+     <div class="form-group full"><label>Instrucciones de la tarea</label><textarea id="na-desc" rows="3" placeholder="Describe en qué consiste la tarea, qué debe entregar el alumno, formatos, fechas, etc."></textarea></div>
+
+     <!-- Multi-file upload -->
+     <div class="form-group full">
+      <label>Archivos de la actividad (PDF, Word, Excel, imagen — puedes adjuntar varios)</label>
+      <div id="task-file-drop" class="file-drop" onclick="document.getElementById('na-file').click()">📎 Haz clic para adjuntar uno o más archivos</div>
+      <div id="task-files-list" style="margin-top:.4rem"></div>
+      <input type="file" id="na-file" style="display:none" onchange="handleTaskFiles(this)" accept=".pdf,.doc,.docx,.xlsx,.xls,.png,.jpg,.txt" multiple>
+     </div>
+
+     <div class="form-group full">
+      <label>Rúbrica de evaluación (la IA califica con base en esto) *</label>
+      <textarea id="na-rubric" rows="5" placeholder="1. Presentación y formato: 20 pts&#10;2. Correctitud de cálculos: 40 pts&#10;3. Análisis e interpretación: 30 pts&#10;4. Conclusiones: 10 pts"></textarea>
+     </div>
+     <div class="form-group full">
+      <label>Asunto del correo de entrega (para búsqueda de trabajos)</label>
+      <input id="na-emailsubject" placeholder="Ej. Tarea 1 Balance General CA-3A">
+     </div>
+    </div>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+     <button class="btn btn-primary" onclick="saveAssignment()">Guardar actividad</button>
+     <button class="btn btn-secondary" onclick="toggleAssignForm(false)">Cancelar</button>
+    </div>
+   </div>
+
+   <div class="card">
+    <table><thead><tr><th>Tarea</th><th>Asignada</th><th>Entrega</th><th>Extemp.</th><th>Gracia</th><th>Pts</th><th>Archivo</th><th>Cal.</th><th></th></tr></thead>
+    <tbody id="assign-tbody"></tbody></table>
+   </div>
+  </div>
+
+  <!-- ── GRADING ── -->
+  <div id="page-grading" class="page">
+   <div class="page-hdr"><div><h1>Calificar con IA</h1><p>Claude evalúa los trabajos y aplica las reglas de fecha de entrega</p></div></div>
+   <div class="card">
+    <div class="card-title">1. Tarea y alcance</div>
+    <div class="grid2">
+     <div class="form-group">
+      <label>Tarea a calificar</label>
+      <select id="g-assign" onchange="onAssignChange()"><option value="">— Seleccionar tarea —</option></select>
+     </div>
+     <div id="rubric-info" style="display:none;padding-top:1.3rem;display:flex;gap:.4rem;flex-wrap:wrap;align-items:center">
+      <span class="badge badge-green">✓ Rúbrica</span>
+      <span id="rbadge-late" class="badge badge-amber" style="display:none"></span>
+      <span id="rbadge-grace" class="badge badge-orange" style="display:none"></span>
+     </div>
+    </div>
+    <label style="font-size:12px;font-weight:500;color:#475569;margin-bottom:.5rem;display:block">Alcance</label>
+    <div class="scope-radio">
+     <label class="scope-opt selected" id="scope-ind" onclick="setScope('individual')"><input type="radio" name="scope" value="individual" checked> 👤 Alumno individual</label>
+     <label class="scope-opt" id="scope-grp" onclick="setScope('group')"><input type="radio" name="scope" value="group"> 🏫 Un grupo completo</label>
+     <label class="scope-opt" id="scope-all" onclick="setScope('all')"><input type="radio" name="scope" value="all"> 🌐 Todos los alumnos</label>
+    </div>
+    <div id="picker-individual">
+     <div class="grid2">
+      <div class="form-group">
+       <label>Alumno</label>
+       <select id="g-student" onchange="checkPrevGrade()"><option value="">— Seleccionar alumno —</option></select>
+      </div>
+      <div class="form-group">
+       <label>Fecha de entrega del trabajo</label>
+       <input type="date" id="g-subdate" oninput="showSubmissionDateInfo()">
+      </div>
+     </div>
+     <div id="subdate-info" style="display:none;margin-top:-.5rem;margin-bottom:.75rem"></div>
+     <div id="prev-grade-notice" style="display:none" class="warn-box">⚠️ Este alumno ya tiene calificación. Al guardar se reemplazará.</div>
+    </div>
+    <div id="picker-group" style="display:none">
+     <div class="form-group"><label>Grupo a calificar *</label><select id="g-group" onchange="onGroupChange()"><option value="">— Seleccionar grupo —</option></select></div>
+     <div id="group-count-info" style="font-size:12px;color:#64748B;margin-top:-.5rem;margin-bottom:.75rem"></div>
+    </div>
+    <div id="picker-all-info" style="display:none"><div class="info-box">Se calificarán todos los alumnos registrados.</div></div>
+   </div>
+
+   <div class="card">
+    <div class="card-title">2. Trabajos a evaluar</div>
+    <div class="tabs">
+     <div class="tab active" id="tab-gmail" onclick="switchTab('gmail')">📧 Buscar en correo (Gmail)</div>
+     <div class="tab" id="tab-manual" onclick="switchTab('manual')">✏️ Captura manual</div>
+    </div>
+
+    <!-- GMAIL TAB -->
+    <div class="tab-panel active" id="panel-gmail">
+     <div id="gmail-not-conn" style="display:none">
+      <div class="warn-box">
+       ⚠️ Gmail no conectado. Conéctalo en <strong>Configuración → Gmail</strong> para que la plataforma busque automáticamente los trabajos entregados.
+       <br><button class="btn btn-secondary btn-sm" style="margin-top:.4rem" onclick="go('settings')">Ir a Configuración →</button>
+      </div>
+     </div>
+     <div id="gmail-conn-ui">
+      <div style="display:flex;gap:.75rem;align-items:flex-end;margin-bottom:.75rem;flex-wrap:wrap">
+       <div class="form-group" style="flex:1;margin-bottom:0">
+        <label>Buscar trabajos por asunto del correo</label>
+        <input id="g-email-subject" placeholder="Se llena automáticamente con el asunto configurado en la actividad">
+       </div>
+       <button class="btn btn-primary" onclick="searchGmailSubmissions()">🔍 Buscar en correo</button>
+      </div>
+      <div id="gmail-search-loading" style="display:none;align-items:center;gap:8px;font-size:13px;color:#64748B;padding:.4rem 0">
+       <div class="spinner"></div><span>Buscando en tu correo...</span>
+      </div>
+      <div id="gmail-search-results"></div>
+     </div>
+    </div>
+
+    <!-- MANUAL TAB -->
+    <div class="tab-panel" id="panel-manual">
+     <div id="manual-ind">
+      <div class="form-group"><label>Trabajo entregado</label><textarea id="g-work" rows="7" placeholder="Pega el texto del trabajo del alumno..."></textarea></div>
+     </div>
+     <div id="manual-batch" style="display:none"><div class="warn-box">En modo grupo/todos usa la pestaña "Buscar en correo" o cambia a alumno individual para captura manual.</div></div>
+    </div>
+   </div>
+
+   <div style="text-align:center;margin:.5rem 0">
+    <button class="btn btn-success" style="padding:.7rem 2rem;font-size:14px" id="btn-grade-ind" onclick="gradeIndividual()">✨ Calificar con IA</button>
+    <button class="btn btn-success" style="padding:.7rem 2rem;font-size:14px;display:none" id="btn-grade-batch" onclick="gradeBatch()">✨ Calificar todos con IA</button>
+   </div>
+
+   <div id="g-loading" style="display:none" class="card">
+    <div style="display:flex;align-items:center;gap:10px;color:#64748B;font-size:13px"><div class="spinner"></div><span>Claude evaluando...</span></div>
+   </div>
+   <div id="g-result" style="display:none" class="card">
+    <div class="card-title">Resultado</div>
+    <div id="grade-cap-notice" style="display:none" class="warn-box"></div>
+    <div style="display:flex;align-items:center;gap:1.5rem;margin-bottom:1rem">
+     <div><div style="font-size:11px;color:#64748B;text-transform:uppercase;letter-spacing:.05em">Calificación final</div><div style="font-size:32px;font-weight:800;color:#047857" id="r-score">—</div></div>
+     <div style="flex:1"><div style="display:flex;justify-content:space-between;font-size:12px;color:#64748B"><span id="r-pct">0%</span><span id="r-max"></span></div><div class="progress-bar"><div class="progress-fill" id="r-bar" style="width:0%"></div></div></div>
+    </div>
+    <div class="divider"></div>
+    <div class="form-group"><label>Retroalimentación</label><div class="feedback-box" id="r-feedback"></div></div>
+    <div id="r-bd-wrap" style="display:none" class="form-group"><label>Desglose por criterios</label><div class="feedback-box" id="r-breakdown" style="font-size:12px"></div></div>
+    <div style="display:flex;gap:.5rem;margin-top:.75rem">
+     <button class="btn btn-primary" onclick="saveIndGrade()">💾 Guardar</button>
+     <button class="btn btn-secondary" onclick="clearResult()">Calificar otro</button>
+    </div>
+   </div>
+
+   <div id="batch-panel" style="display:none" class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:.5rem">
+     <div class="card-title" style="margin-bottom:0">Calificación en lote</div>
+     <span id="batch-prog-label" style="font-size:13px;color:#64748B"></span>
+    </div>
+    <div class="progress-bar" style="margin-bottom:1rem"><div class="progress-fill" id="batch-bar" style="width:0%;background:#2563EB"></div></div>
+    <div id="batch-list" style="border:1px solid #E2E8F0;border-radius:8px;overflow:hidden;max-height:380px;overflow-y:auto"></div>
+    <div style="display:flex;gap:.5rem;margin-top:1rem">
+     <button class="btn btn-success" id="btn-save-batch" style="display:none" onclick="saveBatch()">💾 Guardar todas</button>
+     <button class="btn btn-secondary" onclick="clearBatch()">Limpiar</button>
+    </div>
+   </div>
+  </div>
+
+  <!-- ── REPORTS ── -->
+  <div id="page-reports" class="page">
+   <div class="page-hdr"><div><h1>Reportes</h1><p>Historial de calificaciones</p></div><button class="btn btn-success btn-sm" onclick="exportGradesXlsx()">📊 Exportar Excel</button></div>
+   <div class="card">
+    <div class="filter-bar">
+     <select id="rf-assign" style="width:200px" onchange="renderReports()"><option value="">Todas las tareas</option></select>
+     <select id="rf-group" style="width:140px" onchange="renderReports()"><option value="">Todos los grupos</option></select>
+     <select id="rf-sem" style="width:140px" onchange="renderReports()"><option value="">Todos los semestres</option></select>
+     <span id="rf-count" style="font-size:12px;color:#94A3B8;margin-left:auto"></span>
+    </div>
+    <table><thead><tr><th>Alumno</th><th>Grupo</th><th>Tarea</th><th>Calificación</th><th>Máx</th><th>%</th><th>Tipo entrega</th><th>Fecha</th></tr></thead>
+    <tbody id="reports-tbody"></tbody></table>
+   </div>
+  </div>
+
+  <!-- ── SETTINGS ── -->
+  <div id="page-settings" class="page">
+   <div class="page-hdr"><div><h1>Configuración</h1><p>Perfil, fechas extemporáneas y respaldo</p></div></div>
+   <div class="grid2">
+    <div>
+     <div class="card">
+      <div class="card-title">Mi perfil</div>
+      <div class="form-group"><label>Nombre</label><input id="cfg-name"></div>
+      <div class="form-group"><label>Materia</label><input id="cfg-subject"></div>
+      <div class="form-group"><label>Email</label><input type="email" id="cfg-email"></div>
+      <div class="form-group"><label>Celular (registro)</label><input id="cfg-phone" readonly></div>
+      <div class="form-group"><label>Semestre actual</label><input id="cfg-sem"></div>
+      <div class="form-group"><label>Departamento</label><input id="cfg-dept"></div>
+      <button class="btn btn-primary" onclick="saveSettings()">Guardar perfil</button>
+     </div>
+    </div>
+    <div>
+     <!-- LATE SUBMISSION GLOBAL CONFIG -->
+     <div class="card" style="margin-bottom:1rem">
+      <div class="card-title">📅 Configuración global de fechas de entrega</div>
+      <p style="font-size:12px;color:#64748B;margin-bottom:1rem;line-height:1.6">Estas reglas se aplican a todas las tareas. Puedes sobrescribirlas por tarea individual o por alumno/grupo en el formulario de cada tarea.</p>
+
+      <div class="dates-panel">
+       <div class="date-row">
+        <div class="date-icon">✅</div>
+        <div class="date-info"><div class="date-label">Entrega a tiempo</div><div style="font-size:12px;color:#64748B">En o antes de la fecha de entrega</div></div>
+        <div class="date-score" style="background:#ECFDF5;color:#047857">100 pts</div>
+       </div>
+       <div class="date-row">
+        <div class="date-icon">⏰</div>
+        <div class="date-info">
+         <div class="date-label">Fecha extemporánea</div>
+         <div style="display:flex;align-items:center;gap:.4rem;margin-top:.25rem">
+          <span style="font-size:12px;color:#64748B">1 día después — Calificación máxima:</span>
+          <input type="number" id="cfg-late-max" style="width:62px;padding:.3rem .4rem;font-size:13px" min="0" max="100" value="90">
+          <span style="font-size:12px;color:#64748B">pts</span>
+         </div>
+        </div>
+       </div>
+       <div class="date-row">
+        <div class="date-icon">🕐</div>
+        <div class="date-info">
+         <div class="date-label">Período de gracia</div>
+         <div style="display:flex;align-items:center;gap:.4rem;margin-top:.25rem;flex-wrap:wrap">
+          <span style="font-size:12px;color:#64748B">Hasta</span>
+          <input type="number" id="cfg-grace-days" style="width:46px;padding:.3rem .4rem;font-size:13px" min="1" max="30" value="5">
+          <span style="font-size:12px;color:#64748B">días después — Calificación máxima:</span>
+          <input type="number" id="cfg-grace-max" style="width:62px;padding:.3rem .4rem;font-size:13px" min="0" max="100" value="70">
+          <span style="font-size:12px;color:#64748B">pts</span>
+         </div>
+        </div>
+       </div>
+       <div class="date-row">
+        <div class="date-icon">🚫</div>
+        <div class="date-info"><div class="date-label">Fuera del período de gracia</div><div style="font-size:12px;color:#64748B">Después del período — no se acepta</div></div>
+        <div class="date-score" style="background:#FEF2F2;color:#B91C1C">0 pts</div>
+       </div>
+      </div>
+      <button class="btn btn-primary" style="margin-top:1rem" onclick="saveSettings()">Guardar configuración</button>
+     </div>
+
+     <!-- CALLMEBOT -->
+     <div class="card" style="margin-bottom:1rem">
+      <div class="card-title">💬 WhatsApp automático — CallMeBot</div>
+      <div class="info-box">
+       <strong>Configuración única (gratis):</strong><br>
+       1. Agrega <strong>+34 644 43 38 04</strong> a tus contactos de WhatsApp con el nombre "CallMeBot"<br>
+       2. Envía el mensaje: <code style="background:#DBEAFE;padding:1px 5px;border-radius:4px">I allow callmebot to send me messages</code><br>
+       3. Recibirás un mensaje con tu <strong>API Key</strong> personal<br>
+       4. Pégala aquí abajo y guarda
+      </div>
+      <div class="form-group"><label>Tu API Key de CallMeBot</label><input id="cfg-cmb-key" placeholder="Ej. 1234567"></div>
+      <div id="cmb-status" style="font-size:12px;margin-bottom:.5rem"></div>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+       <button class="btn btn-success btn-sm" onclick="testCallMeBot()">🔔 Probar envío</button>
+       <button class="btn btn-primary btn-sm" onclick="saveSettings()">Guardar</button>
+      </div>
+     </div>
+
+     <!-- GMAIL -->
+     <div class="card" style="margin-bottom:1rem">
+      <div class="card-title">📧 Conexión con Gmail (para buscar trabajos)</div>
+      <div class="info-box">
+       <strong>Configuración gratuita — una sola vez:</strong><br>
+       1. Ve a <strong>console.cloud.google.com</strong> (gratis)<br>
+       2. Crear proyecto → Habilitar <strong>Gmail API</strong><br>
+       3. Credenciales → OAuth 2.0 → Aplicación web<br>
+       4. Agrega <em id="gmail-redirect-url" style="font-family:monospace;font-size:11px">esta URL</em> como URI de redirección autorizado<br>
+       5. Copia el <strong>Client ID</strong> y pégalo abajo
+      </div>
+      <div class="form-group">
+       <label>URL de esta plataforma (para registrar en Google)</label>
+       <input id="cfg-origin" readonly style="font-size:11px;color:#64748B">
+      </div>
+      <div class="form-group"><label>Google OAuth Client ID</label><input id="cfg-gclientid" placeholder="xxxx.apps.googleusercontent.com"></div>
+      <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">
+       <button class="btn btn-danger btn-sm" onclick="connectGmail()" style="background:#EA4335">🔗 Conectar Gmail</button>
+       <button class="btn btn-secondary btn-sm" id="btn-disconnect-gmail" style="display:none" onclick="disconnectGmail()">Desconectar</button>
+       <span id="gmail-conn-status" style="font-size:12px;color:#64748B"></span>
+      </div>
+     </div>
+     <div class="card" style="margin-bottom:1rem">
+      <div class="card-title">💾 Respaldo de datos</div>
+      <p style="font-size:13px;color:#64748B;margin-bottom:.75rem;line-height:1.6">Exporta e importa todos tus datos para preservarlos entre actualizaciones de la plataforma.</p>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+       <button class="btn btn-primary" onclick="exportBackup()">⬇️ Exportar respaldo</button>
+       <button class="btn btn-secondary" onclick="document.getElementById('restore-file').click()">⬆️ Restaurar respaldo</button>
+       <input type="file" id="restore-file" accept=".json" style="display:none" onchange="importBackup(this)">
+      </div>
+     </div>
+
+     <div class="card">
+      <div class="card-title" style="color:#EF4444">Zona de peligro</div>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+       <button class="btn btn-danger btn-sm" onclick="clearGrades()">🗑️ Borrar calificaciones</button>
+       <button class="btn btn-danger btn-sm" onclick="resetAll()">🔄 Reiniciar plataforma</button>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+
+ </div><!-- /main -->
+</div><!-- /app -->
+<div id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
+let T=null,S=[],A=[],G=[];
+let currentScope='individual',pendingGrade=null,batchQueue=[],importedSubmissions=[];
+let currentOTP=null,pendingPhone='',pendingName='',isNewUser=false;
+let taskFilesData=[]; // array of {name, base64}
+let exceptionsList=[];
+let gmailToken=null;
+let pendingImportRows=[]; // rows waiting for duplicate resolution
+let chartG=null,chartD=null;
+const uid=()=>Math.random().toString(36).slice(2,10);
+
+// ══════════════════════════════════════════
+// STORAGE
+// ══════════════════════════════════════════
+async function stor(k,v){try{await window.storage.set(k,JSON.stringify(v));}catch(e){console.warn(e);}}
+async function load(k,d){try{const r=await window.storage.get(k);return r?JSON.parse(r.value):d;}catch(e){return d;}}
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+window.addEventListener('load',async()=>{
+  // Handle Gmail OAuth callback
+  const hash=window.location.hash;
+  if(hash.includes('access_token=')){
+    const p=new URLSearchParams(hash.slice(1));
+    gmailToken=p.get('access_token');
+    sessionStorage.setItem('gmailToken',gmailToken);
+    history.replaceState(null,'',window.location.pathname);
+  } else {
+    const st=sessionStorage.getItem('gmailToken');
+    if(st) gmailToken=st;
+  }
+  [T,S,A,G]=await Promise.all([load('aula_teacher',null),load('aula_students',[]),load('aula_assignments',[]),load('aula_grades',[])]);
+  if(T&&sessionStorage.getItem('aulaSession')==='1') bootApp();
+  else{
+    if(T) document.getElementById('name-field').style.display='none';
+  }
+});
+
+// ══════════════════════════════════════════
+// CALLMEBOT — auto-send WhatsApp
+// ══════════════════════════════════════════
+async function sendViaCallMeBot(phone,msg){
+  const apiKey=T?.callMeBotKey;
+  if(!apiKey) return false;
+  try{
+    const url=`https://api.callmebot.com/whatsapp.php?phone=${encodeURIComponent(phone)}&text=${encodeURIComponent(msg)}&apikey=${encodeURIComponent(apiKey)}`;
+    // Use no-cors to avoid CORS block; CallMeBot still processes the request
+    await fetch(url,{mode:'no-cors'});
+    return true;
+  }catch(e){return false;}
+}
+
+async function testCallMeBot(){
+  const key=document.getElementById('cfg-cmb-key').value.trim();
+  const phone=T?.phone||'';
+  if(!key) return toast('Ingresa tu API Key primero');
+  if(!phone) return toast('Guarda tu perfil con número celular primero');
+  document.getElementById('cmb-status').innerHTML='<span style="color:#2563EB">Enviando mensaje de prueba...</span>';
+  // Temporarily set key to test
+  const prev=T.callMeBotKey; T.callMeBotKey=key;
+  const ok=await sendViaCallMeBot(phone,'🎓 AulaIA — Prueba exitosa de envío automático por WhatsApp ✅');
+  T.callMeBotKey=prev;
+  document.getElementById('cmb-status').innerHTML=ok
+    ?'<span style="color:#047857">✅ Mensaje enviado — revisa tu WhatsApp</span>'
+    :'<span style="color:#EF4444">⚠️ No se pudo confirmar el envío. Verifica tu API Key y número.</span>';
+}
+
+// ══════════════════════════════════════════
+// AUTH
+// ══════════════════════════════════════════
+function getFullPhone(){
+  const cc=document.getElementById('country-code').value;
+  const num=document.getElementById('login-phone').value.replace(/\D/g,'');
+  return cc+num;
+}
+function genOTP(){return Math.floor(100000+Math.random()*900000).toString();}
+
+async function requestOTP(){
+  const cc=document.getElementById('country-code').value;
+  const raw=document.getElementById('login-phone').value.replace(/\D/g,'');
+  if(!raw||raw.length<8) return toast('Ingresa un número celular válido');
+  const fullPhone=cc+raw;
+  const name=document.getElementById('login-name').value.trim();
+  if(T){
+    const storedNum=(T.phone||'').replace(/\D/g,'');
+    if(storedNum && !storedNum.endsWith(raw) && storedNum!==fullPhone)
+      return toast('El número no coincide con el registrado');
+    isNewUser=false;
+  } else {
+    if(!name) return toast('Es tu primer acceso — ingresa tu nombre completo');
+    isNewUser=true;
+  }
+  pendingPhone=fullPhone; pendingName=name;
+  currentOTP=genOTP();
+
+  document.getElementById('auth-step1').style.display='none';
+  document.getElementById('auth-step2').style.display='block';
+  setOtpStatus('sending','⏳','Enviando código a WhatsApp...','Un momento por favor');
+  setTimeout(()=>document.getElementById('otp-input').focus(),400);
+
+  // Try CallMeBot first (auto-send)
+  const hasCMB=!!(T?.callMeBotKey);
+  const msg=`🎓 AulaIA — Código de acceso: *${currentOTP}*\nVálido por esta sesión. No lo compartas.`;
+  let sent=false;
+  if(hasCMB) sent=await sendViaCallMeBot(fullPhone,msg);
+
+  if(sent){
+    setOtpStatus('sent','💬','¡Código enviado a tu WhatsApp!','Revisa tu celular e ingresa el código de 6 dígitos');
+  } else {
+    // Fallback: open WhatsApp with pre-filled message
+    const waMsg=encodeURIComponent(msg);
+    window.open(`https://wa.me/${fullPhone}?text=${waMsg}`,'_blank');
+    setOtpStatus('sent','💬','WhatsApp abierto en otra pestaña','Envía el mensaje y recibirás el código. Luego ingrésalo aquí.');
+  }
+}
+
+function setOtpStatus(type,icon,txt,sub){
+  const box=document.getElementById('otp-status-box');
+  box.className='otp-status '+type;
+  document.getElementById('otp-icon').textContent=icon;
+  document.getElementById('otp-txt').textContent=txt;
+  document.getElementById('otp-sub').textContent=sub;
+}
+
+async function resendOTP(){
+  currentOTP=genOTP();
+  setOtpStatus('sending','⏳','Reenviando código...','Un momento');
+  const msg=`🎓 AulaIA — Nuevo código de acceso: *${currentOTP}*\nVálido por esta sesión.`;
+  const sent=T?.callMeBotKey?await sendViaCallMeBot(pendingPhone,msg):false;
+  if(sent) setOtpStatus('sent','💬','¡Nuevo código enviado!','Revisa tu WhatsApp');
+  else{window.open(`https://wa.me/${pendingPhone}?text=${encodeURIComponent(msg)}`,'_blank');setOtpStatus('sent','💬','WhatsApp abierto','Envía el mensaje para recibir el código');}
+}
+
+function verifyOTP(){
+  const val=document.getElementById('otp-input').value.trim();
+  if(val!==currentOTP){setOtpStatus('error','❌','Código incorrecto','Revisa el código en tu WhatsApp e intenta de nuevo');return;}
+  if(isNewUser){document.getElementById('auth-step2').style.display='none';document.getElementById('auth-step3').style.display='block';}
+  else completeLogin();
+}
+
+async function finishSetup(){
+  const subject=document.getElementById('s-subject').value.trim();
+  if(!subject) return toast('Ingresa la materia que impartes');
+  T={name:pendingName,phone:pendingPhone,subject,semester:document.getElementById('s-semester').value.trim()||'2025-B',email:document.getElementById('s-email').value.trim(),dept:document.getElementById('s-dept').value.trim(),lateMax:90,graceDays:5,graceMax:70};
+  await stor('aula_teacher',T);completeLogin();
+}
+
+function completeLogin(){sessionStorage.setItem('aulaSession','1');document.getElementById('auth-screen').style.display='none';bootApp();}
+function goStep1(){document.getElementById('auth-step2').style.display='none';document.getElementById('auth-step1').style.display='block';document.getElementById('otp-input').value='';}
+function logout(){sessionStorage.removeItem('aulaSession');location.reload();}
+
+function bootApp(){
+  document.getElementById('app').style.display='flex';
+  document.getElementById('sb-teacher').textContent=T.name;
+  document.getElementById('sb-subject').textContent=T.subject;
+  document.getElementById('dash-title').textContent='Hola, '+T.name.split(' ')[0]+' 👋';
+  document.getElementById('dash-sub').textContent=T.subject+(T.semester?' · '+T.semester:'');
+  if(!T.lateMax) T.lateMax=90;
+  if(!T.graceDays) T.graceDays=5;
+  if(!T.graceMax) T.graceMax=70;
+  // Set current origin for Gmail setup
+  const origin=window.location.href.split('#')[0];
+  const el=document.getElementById('cfg-origin');if(el)el.value=origin;
+  const el2=document.getElementById('gmail-redirect-url');if(el2)el2.textContent=origin;
+  updateGmailStatus();
+  fillSettings();refreshAll();
+}
+
+// ══════════════════════════════════════════
+// NAV
+// ══════════════════════════════════════════
+function go(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  const n=document.getElementById('n-'+page);if(n)n.classList.add('active');
+}
+
+// ══════════════════════════════════════════
+// DATE HELPERS
+// ══════════════════════════════════════════
+function addDays(dateStr,days){
+  const d=new Date(dateStr+'T12:00');d.setDate(d.getDate()+days);
+  return d.toISOString().split('T')[0];
+}
+function fmtDate(dateStr){
+  if(!dateStr) return '—';
+  return new Date(dateStr+'T12:00').toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+}
+function getSubmissionType(submitDateStr,dueDateStr,lateMax,graceDays,graceMax){
+  if(!submitDateStr||!dueDateStr) return {type:'ontime',cap:null,label:'A tiempo'};
+  const sub=new Date(submitDateStr+'T12:00');
+  const due=new Date(dueDateStr+'T12:00');
+  const late=new Date(dueDateStr+'T12:00');late.setDate(late.getDate()+1);
+  const grace=new Date(dueDateStr+'T12:00');grace.setDate(grace.getDate()+(graceDays||5));
+  if(sub<=due) return {type:'ontime',cap:null,label:'✅ A tiempo'};
+  if(sub<=late) return {type:'late',cap:lateMax||90,label:`⏰ Extemporánea (máx ${lateMax||90} pts)`};
+  if(sub<=grace) return {type:'grace',cap:graceMax||70,label:`🕐 Período de gracia (máx ${graceMax||70} pts)`};
+  return {type:'beyond',cap:0,label:'🚫 Fuera de período'};
+}
+function getAssignLateConfig(assign){
+  return {
+    lateMax: assign.lateMax!=null ? assign.lateMax : (T.lateMax||90),
+    graceDays: assign.graceDays!=null ? assign.graceDays : (T.graceDays||5),
+    graceMax: assign.graceMax!=null ? assign.graceMax : (T.graceMax||70)
+  };
+}
+function getExceptionConfig(assign,studentId){
+  if(!assign.exceptions?.length) return null;
+  const s=S.find(x=>x.id===studentId);
+  // Check student-specific
+  let ex=assign.exceptions.find(e=>e.type==='student'&&e.id===studentId);
+  // Check group
+  if(!ex&&s) ex=assign.exceptions.find(e=>e.type==='group'&&e.id===s.group);
+  if(!ex) return null;
+  return {lateMax:ex.lateMax,graceDays:ex.graceDays,graceMax:ex.graceMax};
+}
+
+// ══════════════════════════════════════════
+// ASSIGNMENT DATE PANEL
+// ══════════════════════════════════════════
+function recalcDates(){
+  const due=document.getElementById('na-due').value;
+  const panel=document.getElementById('dates-panel');
+  const excWrap=document.getElementById('exceptions-wrap');
+  if(!due){panel.style.display='none';excWrap.style.display='none';return;}
+  panel.style.display='block';excWrap.style.display='block';
+
+  const graceDays=parseInt(document.getElementById('dp-grace-days').value)||T.graceDays||5;
+  const lateDate=addDays(due,1);
+  const graceDate=addDays(due,graceDays);
+
+  document.getElementById('dp-ontime').textContent='Hasta el '+fmtDate(due);
+  document.getElementById('dp-late').textContent='El '+fmtDate(lateDate);
+  document.getElementById('dp-grace').textContent='Hasta el '+fmtDate(graceDate)+' ('+graceDays+' días)';
+  document.getElementById('dp-after').textContent='Después del '+fmtDate(graceDate);
+  updateDatePanel();
+}
+
+function updateDatePanel(){
+  const lMax=parseInt(document.getElementById('dp-late-max').value)||T.lateMax||90;
+  const gMax=parseInt(document.getElementById('dp-grace-max').value)||T.graceMax||70;
+  const maxScore=parseInt(document.getElementById('na-max').value)||100;
+  document.getElementById('dp-ontime-score').textContent=maxScore+' pts';
+}
+
+// ══════════════════════════════════════════
+// EXCEPTIONS
+// ══════════════════════════════════════════
+function addException(){
+  const groups=[...new Set(S.map(s=>s.group))].sort();
+  const id='exc-'+uid();
+  exceptionsList.push({id});
+  renderExceptions();
+}
+function removeException(id){exceptionsList=exceptionsList.filter(e=>e.id!==id);renderExceptions();}
+function renderExceptions(){
+  const groups=[...new Set(S.map(s=>s.group))].sort();
+  const container=document.getElementById('exceptions-list');
+  container.innerHTML=exceptionsList.map(ex=>`
+   <div class="exception-row" id="${ex.id}">
+    <select id="${ex.id}-type" onchange="document.getElementById('${ex.id}-id').innerHTML=getExcOptions(this.value)" style="max-width:100px">
+     <option value="group">Grupo</option><option value="student">Alumno</option>
+    </select>
+    <select id="${ex.id}-id" style="max-width:160px">${getExcOptions('group')}</select>
+    <div style="display:flex;align-items:center;gap:3px;font-size:12px"><span>Extemp:</span><input type="number" id="${ex.id}-lmax" value="${T.lateMax||90}" min="0" max="100" style="width:50px;padding:.25rem .3rem;font-size:12px"><span>pts</span></div>
+    <div style="display:flex;align-items:center;gap:3px;font-size:12px"><span>Gracia:</span><input type="number" id="${ex.id}-gdays" value="${T.graceDays||5}" min="1" max="60" style="width:40px;padding:.25rem .3rem;font-size:12px"><span>días máx</span><input type="number" id="${ex.id}-gmax" value="${T.graceMax||70}" min="0" max="100" style="width:50px;padding:.25rem .3rem;font-size:12px"><span>pts</span></div>
+    <button class="btn btn-danger btn-sm" onclick="removeException('${ex.id}')">✕</button>
+   </div>`).join('');
+}
+function getExcOptions(type){
+  if(type==='group'){
+    const groups=[...new Set(S.map(s=>s.group))].sort();
+    return groups.map(g=>`<option value="${g}">${g}</option>`).join('');
+  }
+  return [...S].sort((a,b)=>a.name.localeCompare(b.name)).map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
+}
+function collectExceptions(){
+  return exceptionsList.map(ex=>({
+    type:document.getElementById(ex.id+'-type')?.value,
+    id:document.getElementById(ex.id+'-id')?.value,
+    lateMax:parseInt(document.getElementById(ex.id+'-lmax')?.value)||T.lateMax||90,
+    graceDays:parseInt(document.getElementById(ex.id+'-gdays')?.value)||T.graceDays||5,
+    graceMax:parseInt(document.getElementById(ex.id+'-gmax')?.value)||T.graceMax||70
+  })).filter(e=>e.id);
+}
+
+// ══════════════════════════════════════════
+// STUDENTS
+// ══════════════════════════════════════════
+function toggleStudentForm(show){document.getElementById('student-form-card').style.display=show?'block':'none';if(!show)['ns-name','ns-group','ns-sem','ns-email-inst','ns-email','ns-ctrl'].forEach(id=>document.getElementById(id).value='');}
+async function addStudent(){
+  const name=document.getElementById('ns-name').value.trim(),group=document.getElementById('ns-group').value.trim();
+  if(!name||!group) return toast('Nombre y grupo son obligatorios');
+  S.push({id:uid(),name,group,semester:document.getElementById('ns-sem').value.trim()||T.semester||'',emailInst:document.getElementById('ns-email-inst').value.trim(),email:document.getElementById('ns-email').value.trim(),controlNum:document.getElementById('ns-ctrl').value.trim()});
+  await stor('aula_students',S);toggleStudentForm(false);renderStudents();populateSelects();toast('Alumno agregado');
+}
+function renderStudents(){
+  const search=(document.getElementById('sf-search')||{}).value?.toLowerCase()||'';
+  const fg=document.getElementById('sf-group')?.value||'',fs=document.getElementById('sf-sem')?.value||'';
+  const filtered=S.filter(s=>{if(search&&!s.name.toLowerCase().includes(search))return false;if(fg&&s.group!==fg)return false;if(fs&&s.semester!==fs)return false;return true;});
+  document.getElementById('sf-count').textContent=`${filtered.length} de ${S.length}`;
+  const tb=document.getElementById('students-tbody');
+  tb.innerHTML=filtered.length?filtered.map(s=>{
+    const sg=G.filter(g=>g.studentId===s.id),avg=sg.length?Math.round(sg.reduce((a,g)=>a+g.score/g.maxScore*100,0)/sg.length):null;
+    return `<tr><td><strong>${s.name}</strong></td><td><span class="badge badge-blue">${s.group}</span></td><td><span class="badge badge-gray">${s.semester||'—'}</span></td><td style="font-size:12px;color:#64748B">${s.emailInst||'<span style="color:#CBD5E1">—</span>'}</td><td style="font-size:12px;color:#64748B">${s.email||'<span style="color:#CBD5E1">—</span>'}</td><td style="font-size:12px;color:#64748B">${s.controlNum||'<span style="color:#CBD5E1">—</span>'}</td><td>${avg!==null?`<span class="badge ${avg>=80?'badge-green':avg>=60?'badge-amber':'badge-red'}">${avg}%</span>`:'<span class="badge badge-gray">S/cal</span>'}</td><td style="white-space:nowrap"><button class="btn btn-secondary btn-sm" onclick="openEditStudent('${s.id}')" style="margin-right:3px">✏️</button><button class="btn btn-danger btn-sm" onclick="delStudent('${s.id}')">🗑️</button></td></tr>`;
+  }).join(''):'<tr><td colspan="8"><div class="empty-state"><div>👥</div><div>'+(S.length?'Sin resultados':'Agrega o importa alumnos')+'</div></div></td></tr>';
+}
+async function delStudent(id){if(!confirm('¿Eliminar este alumno y sus calificaciones?'))return;S=S.filter(s=>s.id!==id);G=G.filter(g=>g.studentId!==id);await Promise.all([stor('aula_students',S),stor('aula_grades',G)]);refreshAll();toast('Alumno eliminado');}
+
+function openEditStudent(id){
+  const s=S.find(x=>x.id===id);if(!s)return;
+  document.getElementById('es-id').value=s.id;
+  document.getElementById('es-name').value=s.name||'';
+  document.getElementById('es-group').value=s.group||'';
+  document.getElementById('es-sem').value=s.semester||'';
+  document.getElementById('es-ctrl').value=s.controlNum||'';
+  document.getElementById('es-email-inst').value=s.emailInst||'';
+  document.getElementById('es-email').value=s.email||'';
+  // Close add form if open
+  document.getElementById('student-form-card').style.display='none';
+  document.getElementById('del-group-card').style.display='none';
+  document.getElementById('edit-student-card').style.display='block';
+  document.getElementById('edit-student-card').scrollIntoView({behavior:'smooth',block:'start'});
+}
+async function saveEditStudent(){
+  const id=document.getElementById('es-id').value;
+  const name=document.getElementById('es-name').value.trim();
+  const group=document.getElementById('es-group').value.trim();
+  if(!name||!group)return toast('Nombre y grupo son obligatorios');
+  const idx=S.findIndex(s=>s.id===id);if(idx===-1)return;
+  S[idx]={...S[idx],name,group,semester:document.getElementById('es-sem').value.trim(),controlNum:document.getElementById('es-ctrl').value.trim(),emailInst:document.getElementById('es-email-inst').value.trim(),email:document.getElementById('es-email').value.trim()};
+  await stor('aula_students',S);
+  closeEditStudent();refreshAll();toast('✅ Alumno actualizado');
+}
+function closeEditStudent(){document.getElementById('edit-student-card').style.display='none';}
+
+function showDeleteGroupModal(){
+  const groups=[...new Set(S.map(s=>s.group))].sort();
+  const sel=document.getElementById('del-group-select');
+  sel.innerHTML='<option value="">— Seleccionar grupo —</option>'+groups.map(g=>`<option value="${g}">${g}</option>`).join('');
+  document.getElementById('del-group-preview').textContent='';
+  document.getElementById('student-form-card').style.display='none';
+  document.getElementById('edit-student-card').style.display='none';
+  document.getElementById('del-group-card').style.display='block';
+  document.getElementById('del-group-card').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function previewDeleteGroup(){
+  const grp=document.getElementById('del-group-select').value;
+  const prev=document.getElementById('del-group-preview');
+  if(!grp){prev.textContent='';return;}
+  const count=S.filter(s=>s.group===grp).length;
+  const grades=G.filter(g=>S.find(s=>s.id===g.studentId&&s.group===grp)).length;
+  prev.innerHTML=`<div class="warn-box">Se eliminarán <strong>${count} alumnos</strong> del grupo <strong>${grp}</strong> y sus <strong>${grades} calificaciones</strong>.</div>`;
+}
+async function confirmDeleteGroup(){
+  const grp=document.getElementById('del-group-select').value;
+  if(!grp)return toast('Selecciona un grupo');
+  const count=S.filter(s=>s.group===grp).length;
+  if(!confirm(`¿Eliminar los ${count} alumnos del grupo ${grp} y todas sus calificaciones? Esta acción no se puede deshacer.`))return;
+  const ids=S.filter(s=>s.group===grp).map(s=>s.id);
+  S=S.filter(s=>s.group!==grp);
+  G=G.filter(g=>!ids.includes(g.studentId));
+  await Promise.all([stor('aula_students',S),stor('aula_grades',G)]);
+  document.getElementById('del-group-card').style.display='none';
+  refreshAll();toast(`✅ Grupo ${grp} eliminado (${count} alumnos)`);
+}
+async function importStudentsXlsx(input){
+  const file=input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=async e=>{
+    const wb=XLSX.read(e.target.result,{type:'binary'}),rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1});
+    const newRows=[];
+    for(let i=1;i<rows.length;i++){
+      const r=rows[i];if(!r||!r[0])continue;
+      newRows.push({name:String(r[0]).trim(),group:String(r[1]||'Sin grupo').trim(),semester:String(r[2]||'').trim()||T.semester||'',emailInst:String(r[3]||'').trim(),controlNum:String(r[4]||'').trim(),email:String(r[5]||'').trim()});
+    }
+    if(!newRows.length) return toast('El archivo no contiene alumnos válidos');
+    // Check duplicates by name (case-insensitive) or control number
+    const dups=newRows.filter(nr=>S.some(s=>{
+      if(nr.controlNum&&s.controlNum&&nr.controlNum===s.controlNum) return true;
+      if(nr.name&&s.name&&nr.name.toLowerCase()===s.name.toLowerCase()&&nr.group===s.group) return true;
+      return false;
+    }));
+    if(dups.length>0){
+      // Show modal
+      pendingImportRows=newRows;
+      document.getElementById('dup-import-summary').textContent=`Se encontraron ${dups.length} alumno(s) que ya están registrados en el sistema de los ${newRows.length} que estás importando.`;
+      document.getElementById('dup-import-list').innerHTML='<table><thead><tr><th>Nombre</th><th>Grupo</th><th>Control</th></tr></thead><tbody>'+dups.map(d=>`<tr><td>${d.name}</td><td>${d.group}</td><td>${d.controlNum||'—'}</td></tr>`).join('')+'</tbody></table>';
+      document.getElementById('dup-import-card').style.display='block';
+      document.getElementById('dup-import-card').scrollIntoView({behavior:'smooth',block:'start'});
+    } else {
+      pendingImportRows=newRows;
+      await confirmImport('skip');
+    }
+  };
+  reader.readAsBinaryString(file);input.value='';
+}
+async function confirmImport(mode){
+  if(!pendingImportRows.length) return;
+  let added=0,replaced=0;
+  for(const nr of pendingImportRows){
+    const isDup=S.findIndex(s=>{
+      if(nr.controlNum&&s.controlNum&&nr.controlNum===s.controlNum) return true;
+      if(nr.name&&s.name&&nr.name.toLowerCase()===s.name.toLowerCase()&&nr.group===s.group) return true;
+      return false;
+    });
+    if(isDup>=0){
+      if(mode==='replace'){S[isDup]={...S[isDup],...nr};replaced++;}
+      // skip mode: do nothing for duplicates
+    } else {
+      S.push({id:uid(),...nr});added++;
+    }
+  }
+  await stor('aula_students',S);
+  document.getElementById('dup-import-card').style.display='none';
+  pendingImportRows=[];refreshAll();
+  toast(`✅ ${added} alumnos agregados${replaced>0?`, ${replaced} actualizados`:''}`);
+}
+function cancelImport(){pendingImportRows=[];document.getElementById('dup-import-card').style.display='none';toast('Importación cancelada');}
+
+// ══════════════════════════════════════════
+// ASSIGNMENTS
+// ══════════════════════════════════════════
+// ══════════════════════════════════════════
+// ASSIGNMENT DATE AUTO-FILL
+// ══════════════════════════════════════════
+function autoFillDueDate(){
+  const date=document.getElementById('na-date').value;
+  const due=document.getElementById('na-due');
+  if(date && !due.value) due.value=date;
+  recalcDates();
+}
+
+// ══════════════════════════════════════════
+// MULTI-FILE HANDLER
+// ══════════════════════════════════════════
+function handleTaskFiles(input){
+  const files=Array.from(input.files);if(!files.length)return;
+  files.forEach(file=>{
+    const reader=new FileReader();
+    reader.onload=e=>{
+      taskFilesData.push({name:file.name,base64:e.target.result,size:file.size});
+      renderTaskFilesList();
+    };
+    reader.readAsDataURL(file);
+  });
+  input.value='';
+}
+function renderTaskFilesList(){
+  const list=document.getElementById('task-files-list');
+  if(!taskFilesData.length){list.innerHTML='';return;}
+  list.innerHTML=taskFilesData.map((f,i)=>`
+    <div class="file-att" style="margin-bottom:.3rem">
+      <span>📄</span>
+      <span style="flex:1">${f.name} <span style="color:#94A3B8">(${Math.round(f.size/1024)} KB)</span></span>
+      <button class="btn btn-secondary btn-sm" onclick="removeTaskFile(${i})">✕</button>
+    </div>`).join('');
+}
+function removeTaskFile(i){
+  taskFilesData.splice(i,1);
+  renderTaskFilesList();
+}
+
+function getActivityType(){
+  const r=document.querySelector('input[name="act-type"]:checked');
+  return r?r.value:'tarea';
+}
+function toggleAssignForm(show){
+  document.getElementById('assign-form-card').style.display=show?'block':'none';
+  if(show){
+    document.getElementById('na-date').value=new Date().toISOString().split('T')[0];
+    document.getElementById('na-due').value=new Date().toISOString().split('T')[0];
+    document.getElementById('na-sem').value=T.semester||'';
+    document.getElementById('dp-late-max').value=T.lateMax||90;
+    document.getElementById('dp-grace-days').value=T.graceDays||5;
+    document.getElementById('dp-grace-max').value=T.graceMax||70;
+    taskFilesData=[];exceptionsList=[];
+    renderTaskFilesList();
+    document.getElementById('dates-panel').style.display='none';
+    document.getElementById('exceptions-wrap').style.display='none';
+    document.getElementById('exceptions-list').innerHTML='';
+    recalcDates();
+  } else {
+    ['na-title','na-desc','na-rubric','na-date','na-due','na-sem','na-emailsubject'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('na-max').value=100;
+    taskFilesData=[];exceptionsList=[];renderTaskFilesList();
+  }
+}
+
+async function saveAssignment(){
+  const title=document.getElementById('na-title').value.trim(),rubric=document.getElementById('na-rubric').value.trim();
+  if(!title||!rubric) return toast('Título y rúbrica son obligatorios');
+  const due=document.getElementById('na-due').value;
+  const lateMax=parseInt(document.getElementById('dp-late-max').value)||T.lateMax||90;
+  const graceDays=parseInt(document.getElementById('dp-grace-days').value)||T.graceDays||5;
+  const graceMax=parseInt(document.getElementById('dp-grace-max').value)||T.graceMax||70;
+  A.push({
+    id:uid(),
+    activityType:getActivityType(),
+    title,description:document.getElementById('na-desc').value.trim(),rubric,
+    emailSubject:document.getElementById('na-emailsubject').value.trim()||title,
+    maxScore:parseInt(document.getElementById('na-max').value)||100,
+    date:document.getElementById('na-date').value,dueDate:due,
+    lateDate:due?addDays(due,1):'',graceDate:due?addDays(due,graceDays):'',
+    lateMax,graceDays,graceMax,
+    exceptions:collectExceptions(),
+    semester:document.getElementById('na-sem').value.trim()||T.semester||'',
+    createdAt:new Date().toISOString(),
+    taskFiles:taskFilesData.map(f=>({name:f.name})) // store names only (base64 too heavy for storage)
+  });
+  await stor('aula_assignments',A);toggleAssignForm(false);renderAssignments();populateSelects();toast('Actividad guardada');
+}
+
+function renderAssignments(){
+  const typeIcons={tarea:'📋',examen:'📝',quiz:'⚡',proyecto:'🗂'};
+  const tb=document.getElementById('assign-tbody');
+  tb.innerHTML=A.length?[...A].sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt)).map(a=>{
+    const cnt=G.filter(g=>g.assignmentId===a.id).length;
+    const fmt=d=>d?new Date(d+'T12:00').toLocaleDateString('es-MX',{day:'numeric',month:'short'}):'—';
+    const icon=typeIcons[a.activityType]||'📋';
+    const fCount=(a.taskFiles||[]).length;
+    const fileTag=fCount>0?`<span class="badge badge-blue">📎 ${fCount}</span>`:'<span class="badge badge-gray">—</span>';
+    return `<tr>
+      <td>${icon} <strong>${a.title}</strong></td>
+      <td>${fmt(a.date)}</td><td>${fmt(a.dueDate)}</td>
+      <td><span class="badge badge-amber">${fmt(a.lateDate)} (${a.lateMax||90}pts)</span></td>
+      <td><span class="badge badge-orange">${fmt(a.graceDate)} (${a.graceMax||70}pts)</span></td>
+      <td><span class="badge badge-purple">${a.maxScore}pts</span></td>
+      <td>${fileTag}</td>
+      <td><span class="badge ${cnt>0?'badge-green':'badge-gray'}">${cnt}</span></td>
+      <td>
+        <button class="btn btn-primary btn-sm" onclick="go('grading');setTimeout(()=>{document.getElementById('g-assign').value='${a.id}';onAssignChange();},80)">✨</button>
+        <button class="btn btn-danger btn-sm" style="margin-left:3px" onclick="delAssign('${a.id}')">✕</button>
+      </td>
+    </tr>`;
+  }).join(''):'<tr><td colspan="9"><div class="empty-state"><div>📋</div><div>No hay actividades</div></div></td></tr>';
+}
+async function delAssign(id){if(!confirm('¿Eliminar tarea?'))return;A=A.filter(a=>a.id!==id);G=G.filter(g=>g.assignmentId!==id);await Promise.all([stor('aula_assignments',A),stor('aula_grades',G)]);refreshAll();toast('Tarea eliminada');}
+
+// ══════════════════════════════════════════
+// GRADING SCOPE + SUBDATE
+// ══════════════════════════════════════════
+function setScope(scope){
+  currentScope=scope;
+  ['individual','group','all'].forEach(s=>document.getElementById('scope-'+s).classList.toggle('selected',s===scope));
+  document.getElementById('picker-individual').style.display=scope==='individual'?'block':'none';
+  document.getElementById('picker-group').style.display=scope==='group'?'block':'none';
+  document.getElementById('picker-all-info').style.display=scope==='all'?'block':'none';
+  document.getElementById('btn-grade-ind').style.display=scope==='individual'?'inline-flex':'none';
+  document.getElementById('btn-grade-batch').style.display=scope!=='individual'?'inline-flex':'none';
+  document.getElementById('manual-ind').style.display=scope==='individual'?'block':'none';
+  document.getElementById('manual-batch').style.display=scope!=='individual'?'block':'none';
+  clearResult();clearBatch();importedSubmissions=[];gmailSearchResults=[];
+  const rDiv=document.getElementById('gmail-search-results');if(rDiv)rDiv.innerHTML='';
+}
+
+function onAssignChange(){
+  const id=document.getElementById('g-assign').value,a=A.find(x=>x.id===id);
+  document.getElementById('rubric-info').style.display=a?'flex':'none';
+  if(a){
+    const cfg=getAssignLateConfig(a);
+    document.getElementById('rbadge-late').textContent=`⏰ Extemp: máx ${cfg.lateMax}pts`;
+    document.getElementById('rbadge-late').style.display=a.dueDate?'inline-block':'none';
+    document.getElementById('rbadge-grace').textContent=`🕐 Gracia: máx ${cfg.graceMax}pts`;
+    document.getElementById('rbadge-grace').style.display=a.dueDate?'inline-block':'none';
+    const subjectEl=document.getElementById('g-email-subject');
+    if(subjectEl) subjectEl.value=a.emailSubject||a.title||'';
+  }
+  document.getElementById('g-subdate').value=new Date().toISOString().split('T')[0];
+  showSubmissionDateInfo();
+  checkPrevGrade();
+  const rDiv=document.getElementById('gmail-search-results');
+  if(rDiv) rDiv.innerHTML='';
+  gmailSearchResults=[];
+}
+
+function showSubmissionDateInfo(){
+  const aid=document.getElementById('g-assign').value;
+  const subDate=document.getElementById('g-subdate').value;
+  const a=A.find(x=>x.id===aid);
+  const info=document.getElementById('subdate-info');
+  if(!a||!a.dueDate||!subDate){info.style.display='none';return;}
+  const sid=document.getElementById('g-student').value;
+  let cfg=getAssignLateConfig(a);
+  if(sid){const exc=getExceptionConfig(a,sid);if(exc)cfg={...cfg,...exc};}
+  const st=getSubmissionType(subDate,a.dueDate,cfg.lateMax,cfg.graceDays,cfg.graceMax);
+  const colors={ontime:'#ECFDF5',late:'#FFFBEB',grace:'#FFF7ED',beyond:'#FEF2F2'};
+  const textColors={ontime:'#047857',late:'#B45309',grace:'#C2410C',beyond:'#B91C1C'};
+  info.style.display='block';
+  info.innerHTML=`<div style="background:${colors[st.type]};color:${textColors[st.type]};border-radius:8px;padding:.5rem .75rem;font-size:13px;font-weight:500">${st.label}${st.cap!==null&&st.cap!==undefined?` — La calificación se limitará a ${st.cap} puntos`:''}</div>`;
+}
+
+function checkPrevGrade(){
+  const aid=document.getElementById('g-assign').value,sid=document.getElementById('g-student').value;
+  document.getElementById('prev-grade-notice').style.display=G.find(g=>g.assignmentId===aid&&g.studentId===sid)?'block':'none';
+  showSubmissionDateInfo();
+}
+
+function switchTab(t){
+  ['gmail','manual'].forEach(x=>{
+    const tab=document.getElementById('tab-'+x);
+    const panel=document.getElementById('panel-'+x);
+    if(tab) tab.classList.toggle('active',x===t);
+    if(panel) panel.classList.toggle('active',x===t);
+  });
+  if(t==='gmail') updateGmailStatus();
+}
+
+function onGroupChange(){
+  const grp=document.getElementById('g-group').value;
+  const info=document.getElementById('group-count-info');
+  if(!grp){info.textContent='';return;}
+  const cnt=S.filter(s=>s.group===grp).length;
+  info.textContent=`${cnt} alumno(s) en el grupo ${grp}`;
+}
+
+// ══════════════════════════════════════════
+// GMAIL OAUTH
+// ══════════════════════════════════════════
+function connectGmail(){
+  const clientId=(document.getElementById('cfg-gclientid')?.value.trim())||T.googleClientId||'';
+  if(!clientId) return toast('Ingresa tu Google OAuth Client ID en la configuración de Gmail');
+  T.googleClientId=clientId; stor('aula_teacher',T);
+  const redirect=window.location.href.split('#')[0];
+  const params=new URLSearchParams({client_id:clientId,redirect_uri:redirect,response_type:'token',scope:'https://www.googleapis.com/auth/gmail.readonly',include_granted_scopes:'true',prompt:'consent'});
+  window.location.href='https://accounts.google.com/o/oauth2/v2/auth?'+params;
+}
+function disconnectGmail(){
+  gmailToken=null; sessionStorage.removeItem('gmailToken');
+  updateGmailStatus(); toast('Gmail desconectado');
+}
+function updateGmailStatus(){
+  const connected=!!gmailToken;
+  const notConn=document.getElementById('gmail-not-conn');
+  const connUI=document.getElementById('gmail-conn-ui');
+  const btnDisc=document.getElementById('btn-disconnect-gmail');
+  const status=document.getElementById('gmail-conn-status');
+  if(notConn) notConn.style.display=connected?'none':'block';
+  if(connUI) connUI.style.display=connected?'block':'none';
+  if(btnDisc) btnDisc.style.display=connected?'inline-flex':'none';
+  if(status) status.textContent=connected?'✅ Gmail conectado':'Sin conectar';
+}
+
+// ══════════════════════════════════════════
+// GMAIL SEARCH FOR SUBMISSIONS
+// ══════════════════════════════════════════
+function getEmailHeader(msg,name){
+  return msg.payload?.headers?.find(h=>h.name.toLowerCase()===name.toLowerCase())?.value||'';
+}
+function extractEmailText(msg){
+  function getParts(part){
+    if(!part) return '';
+    if(part.body?.data){try{return atob(part.body.data.replace(/-/g,'+').replace(/_/g,'/'))}catch(e){return '';}}
+    if(part.parts) return part.parts.map(getParts).join('\n');
+    return '';
+  }
+  let text=getParts(msg.payload);
+  text=text.replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim();
+  return text.slice(0,4000);
+}
+
+let gmailSearchResults=[]; // {msgId, from, fromEmail, subject, date, snippet, work}
+
+async function searchGmailSubmissions(){
+  if(!gmailToken) return toast('Conecta Gmail primero en Configuración');
+  const subject=document.getElementById('g-email-subject').value.trim();
+  if(!subject) return toast('Ingresa el asunto de la actividad para buscar');
+  document.getElementById('gmail-search-loading').style.display='flex';
+  document.getElementById('gmail-search-results').innerHTML='';
+  gmailSearchResults=[];
+  try{
+    const q=encodeURIComponent(`subject:"${subject}"`);
+    const resp=await fetch(`https://gmail.googleapis.com/gmail/v1/users/me/messages?q=${q}&maxResults=50`,{headers:{Authorization:'Bearer '+gmailToken}});
+    if(resp.status===401){gmailToken=null;sessionStorage.removeItem('gmailToken');updateGmailStatus();document.getElementById('gmail-search-loading').style.display='none';return toast('Sesión de Gmail expirada — vuelve a conectar en Configuración');}
+    const data=await resp.json();
+    const messages=data.messages||[];
+    if(!messages.length){document.getElementById('gmail-search-results').innerHTML='<div class="empty-state"><div>📭</div><div>No se encontraron correos con ese asunto</div></div>';document.getElementById('gmail-search-loading').style.display='none';return;}
+    // Fetch full content for all messages
+    const details=await Promise.all(messages.slice(0,30).map(async m=>{
+      const r=await fetch(`https://gmail.googleapis.com/gmail/v1/users/me/messages/${m.id}?format=full`,{headers:{Authorization:'Bearer '+gmailToken}});
+      return r.json();
+    }));
+    gmailSearchResults=details.map(msg=>({
+      msgId:msg.id,
+      from:getEmailHeader(msg,'from'),
+      fromEmail:(getEmailHeader(msg,'from').match(/<(.+)>/)?.[1]||getEmailHeader(msg,'from')).toLowerCase().trim(),
+      subject:getEmailHeader(msg,'subject'),
+      date:msg.internalDate?new Date(parseInt(msg.internalDate)).toISOString().split('T')[0]:'',
+      snippet:msg.snippet||'',
+      work:extractEmailText(msg)
+    }));
+    renderGmailResults();
+  }catch(e){console.error(e);toast('Error al buscar en Gmail');}
+  document.getElementById('gmail-search-loading').style.display='none';
+}
+
+function renderGmailResults(){
+  const div=document.getElementById('gmail-search-results');
+  if(!gmailSearchResults.length){div.innerHTML='<div class="empty-state"><div>📭</div><div>Sin resultados</div></div>';return;}
+  const students=getTargetStudents();
+  // Auto-match emails to students
+  let matched=0;
+  gmailSearchResults.forEach(r=>{
+    r.matchedStudent=students.find(s=>s.email&&s.email.toLowerCase()===r.fromEmail)||students.find(s=>s.emailInst&&s.emailInst.toLowerCase()===r.fromEmail)||null;
+    if(r.matchedStudent) matched++;
+  });
+  div.innerHTML=`<div class="success-box" style="margin-bottom:.75rem">📧 ${gmailSearchResults.length} correos encontrados · <strong>${matched} emparejados automáticamente</strong> con alumnos del grupo/selección</div>`
+  +gmailSearchResults.map((r,i)=>`
+    <div style="border:1px solid ${r.matchedStudent?'#86EFAC':'#E2E8F0'};border-radius:8px;padding:.65rem .85rem;margin-bottom:.4rem;background:${r.matchedStudent?'#F0FDF4':'white'}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:.5rem;flex-wrap:wrap">
+        <div>
+          <div style="font-size:13px;font-weight:500">${r.from}</div>
+          <div style="font-size:11px;color:#94A3B8">${r.subject} · ${r.date}</div>
+          <div style="font-size:12px;color:#64748B;margin-top:2px">${r.snippet.slice(0,80)}…</div>
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          ${r.matchedStudent?`<span class="badge badge-green">✓ ${r.matchedStudent.name}</span>`:`<select onchange="manualMatchEmail(${i},this.value)" style="font-size:11px;padding:.2rem .4rem;width:150px"><option value="">Sin emparejar</option>${students.map(s=>`<option value="${s.id}">${s.name}</option>`).join('')}</select>`}
+        </div>
+      </div>
+    </div>`).join('')
+  +`<div style="text-align:center;margin-top:.75rem"><button class="btn btn-success" style="padding:.65rem 2rem;font-size:14px" onclick="gradeFromGmail()">✨ Calificar todos los emparejados con IA</button></div>`;
+}
+
+function manualMatchEmail(gmailIdx,studentId){
+  if(gmailIdx>=0&&gmailIdx<gmailSearchResults.length){
+    gmailSearchResults[gmailIdx].matchedStudent=S.find(s=>s.id===studentId)||null;
+  }
+}
+
+async function gradeFromGmail(){
+  const aid=document.getElementById('g-assign').value;
+  if(!aid) return toast('Selecciona una actividad primero');
+  const assign=A.find(a=>a.id===aid);if(!assign)return;
+  const matched=gmailSearchResults.filter(r=>r.matchedStudent&&r.work);
+  if(!matched.length) return toast('No hay correos emparejados con alumnos para calificar');
+  batchQueue=matched.map(r=>({
+    student:r.matchedStudent,assign,work:r.work,
+    submitDate:r.date||new Date().toISOString().split('T')[0],
+    status:'pending',result:null,finalScore:null,subType:null
+  }));
+  document.getElementById('batch-panel').style.display='block';
+  document.getElementById('btn-save-batch').style.display='none';
+  document.getElementById('batch-bar').style.width='0%';
+  renderBatchList();
+  let done=0;
+  for(let i=0;i<batchQueue.length;i++){
+    const item=batchQueue[i];
+    item.status='grading';renderBatchList();
+    let cfg=getAssignLateConfig(item.assign);
+    const exc=getExceptionConfig(item.assign,item.student.id);if(exc)cfg={...cfg,...exc};
+    const st=item.assign.dueDate?getSubmissionType(item.submitDate,item.assign.dueDate,cfg.lateMax,cfg.graceDays,cfg.graceMax):{type:'ontime',cap:null};
+    if(st.type==='beyond'){item.result={score:0,feedback:'Entrega fuera del período. Calificación: 0.',breakdown:''};item.finalScore=0;item.subType=st;item.status='done';}
+    else{
+      const result=await callGradeAPI(item.assign,item.student,item.work);
+      if(result){let fs=result.score;if(st.cap!==null&&st.cap!==undefined&&fs>st.cap)fs=st.cap;item.result={...result,score:fs};item.finalScore=fs;item.subType=st;item.status='done';}
+      else item.status='error';
+    }
+    done++;
+    document.getElementById('batch-bar').style.width=Math.round(done/batchQueue.length*100)+'%';
+    document.getElementById('batch-prog-label').textContent=`${done} de ${batchQueue.length}`;
+    renderBatchList();
+  }
+  document.getElementById('btn-save-batch').style.display='inline-flex';
+  toast(`✅ Calificación lista — ${batchQueue.filter(b=>b.status==='done').length} calificaciones generadas`);
+}
+
+// ══════════════════════════════════════════
+// SUBMISSIONS IMPORT
+// ══════════════════════════════════════════
+function downloadSubmissionTemplate(){
+  const assign=A.find(a=>a.id===document.getElementById('g-assign').value);
+  const students=getTargetStudents().length?getTargetStudents():S;
+  const rows=[['Nombre_Alumno','Email_Alumno','Grupo','Numero_Control','Fecha_Entrega','Trabajo_Entregado']];
+  const today=new Date().toISOString().split('T')[0];
+  students.forEach(s=>rows.push([s.name,s.email||'',s.group,s.controlNum||'',today,'']));
+  if(!rows.slice(1).length) rows.push(['Ej. Juan Pérez','juan@uni.edu','CA-3A','12345',today,'(trabajo del alumno aquí)']);
+  const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:28},{wch:28},{wch:12},{wch:16},{wch:14},{wch:80}];
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Entregas');
+  XLSX.writeFile(wb,`Entregas_${(assign?assign.title:'Tarea').replace(/\s+/g,'_').slice(0,30)}.xlsx`);
+  toast('Plantilla descargada');
+}
+
+function loadSubmissionsFile(input){
+  const file=input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const wb=XLSX.read(e.target.result,{type:'binary'});
+    const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1});
+    const headers=rows[0]?.map(h=>String(h).toLowerCase())||[];
+    const nameIdx=headers.findIndex(h=>h.includes('nombre'));
+    const emailIdx=headers.findIndex(h=>h.includes('email')||h.includes('correo'));
+    const dateIdx=headers.findIndex(h=>h.includes('fecha'));
+    const workIdx=headers.findIndex(h=>h.includes('trabajo'));
+    if(workIdx===-1) return toast('El archivo debe tener columna "Trabajo_Entregado"');
+    importedSubmissions=[];
+    for(let i=1;i<rows.length;i++){
+      const r=rows[i];if(!r||!r[workIdx])continue;
+      importedSubmissions.push({name:nameIdx>=0?String(r[nameIdx]||'').trim():'',email:emailIdx>=0?String(r[emailIdx]||'').trim():'',submitDate:dateIdx>=0?String(r[dateIdx]||'').trim():'',work:String(r[workIdx]||'').trim()});
+    }
+    const total=importedSubmissions.filter(s=>s.work).length;
+    document.getElementById('import-summary').textContent=`✅ ${total} trabajos cargados`;
+    document.getElementById('import-preview').style.display='block';
+    toast(`${total} entregas importadas`);
+  };
+  reader.readAsBinaryString(file);input.value='';
+}
+
+function getTargetStudents(){
+  if(currentScope==='individual'){const sid=document.getElementById('g-student').value;return S.filter(s=>s.id===sid);}
+  if(currentScope==='group'){const grp=document.getElementById('g-group').value;return grp?S.filter(s=>s.group===grp):[];}
+  return [...S];
+}
+
+// ══════════════════════════════════════════
+// GRADING — INDIVIDUAL
+// ══════════════════════════════════════════
+async function gradeIndividual(){
+  const aid=document.getElementById('g-assign').value,sid=document.getElementById('g-student').value;
+  const work=document.getElementById('g-work').value.trim(),subDate=document.getElementById('g-subdate').value;
+  if(!aid) return toast('Selecciona una tarea');if(!sid) return toast('Selecciona un alumno');if(!work) return toast('Ingresa el trabajo');
+  const assign=A.find(a=>a.id===aid),student=S.find(s=>s.id===sid);
+  let cfg=getAssignLateConfig(assign);
+  const exc=getExceptionConfig(assign,sid);if(exc)cfg={...cfg,...exc};
+  const st=assign.dueDate?getSubmissionType(subDate,assign.dueDate,cfg.lateMax,cfg.graceDays,cfg.graceMax):{type:'ontime',cap:null,label:'A tiempo'};
+  // Note: teacher can always grade regardless of period — only show a notice, never block
+
+  document.getElementById('g-loading').style.display='block';document.getElementById('g-result').style.display='none';document.getElementById('btn-grade-ind').disabled=true;
+  const result=await callGradeAPI(assign,student,work);
+  document.getElementById('btn-grade-ind').disabled=false;document.getElementById('g-loading').style.display='none';
+  if(!result) return;
+
+  // Apply cap
+  let finalScore=result.score;let capNotice='';
+  if(st.cap!==null&&st.cap!==undefined&&finalScore>st.cap){finalScore=st.cap;capNotice=`${st.label} — La calificación original fue ${result.score}pts y se ajustó al límite de ${st.cap}pts.`;}
+
+  pendingGrade={studentId:sid,assignmentId:aid,score:finalScore,maxScore:assign.maxScore,feedback:result.feedback,breakdown:result.breakdown,submissionType:st.type,submissionDate:subDate,submissionLabel:st.label};
+  document.getElementById('grade-cap-notice').style.display=capNotice?'block':'none';
+  document.getElementById('grade-cap-notice').textContent=capNotice;
+  showIndResult({...result,score:finalScore},assign.maxScore);
+}
+
+function showIndResult(r,maxScore){
+  const pct=Math.round(r.score/maxScore*100);
+  document.getElementById('r-score').textContent=`${r.score} / ${maxScore}`;
+  document.getElementById('r-pct').textContent=pct+'%';document.getElementById('r-max').textContent=`máx ${maxScore} pts`;
+  document.getElementById('r-bar').style.width=pct+'%';document.getElementById('r-bar').style.background=pct>=80?'#059669':pct>=60?'#D97706':'#EF4444';
+  document.getElementById('r-feedback').textContent=r.feedback;
+  if(r.breakdown){document.getElementById('r-breakdown').textContent=r.breakdown;document.getElementById('r-bd-wrap').style.display='block';}
+  document.getElementById('g-result').style.display='block';
+}
+
+async function saveIndGrade(){
+  if(!pendingGrade)return;
+  G=G.filter(g=>!(g.studentId===pendingGrade.studentId&&g.assignmentId===pendingGrade.assignmentId));
+  G.push({id:uid(),...pendingGrade,gradedAt:new Date().toISOString()});
+  await stor('aula_grades',G);refreshAll();toast('✅ Calificación guardada');clearResult();
+}
+
+function clearResult(){pendingGrade=null;document.getElementById('g-result').style.display='none';document.getElementById('g-loading').style.display='none';document.getElementById('r-bd-wrap').style.display='none';document.getElementById('grade-cap-notice').style.display='none';}
+
+// ══════════════════════════════════════════
+// GRADING — BATCH
+// ══════════════════════════════════════════
+async function gradeBatch(){
+  const aid=document.getElementById('g-assign').value;if(!aid) return toast('Selecciona una tarea');
+  const assign=A.find(a=>a.id===aid);if(!assign) return;
+  const students=getTargetStudents();
+  if(!students.length) return toast(currentScope==='group'?'Selecciona un grupo':'No hay alumnos');
+
+  const getWork=s=>{
+    if(!importedSubmissions.length) return null;
+    let m=importedSubmissions.find(x=>s.email&&x.email&&s.email.toLowerCase()===x.email.toLowerCase());
+    if(!m) m=importedSubmissions.find(x=>x.name&&s.name.toLowerCase().includes(x.name.toLowerCase().split(' ')[0]));
+    if(!m){const idx=students.indexOf(s);if(importedSubmissions[idx]?.work)m=importedSubmissions[idx];}
+    return m||null;
+  };
+
+  batchQueue=students.map(s=>{
+    const sub=getWork(s);
+    return {student:s,assign,work:sub?.work||null,submitDate:sub?.submitDate||new Date().toISOString().split('T')[0],status:'pending',result:null,finalScore:null,subType:null};
+  });
+  if(!batchQueue.filter(b=>b.work).length) return toast('Importa el archivo de entregas primero');
+
+  document.getElementById('batch-panel').style.display='block';document.getElementById('btn-save-batch').style.display='none';
+  document.getElementById('batch-bar').style.width='0%';renderBatchList();
+
+  let done=0;
+  for(let i=0;i<batchQueue.length;i++){
+    const item=batchQueue[i];
+    if(!item.work){item.status='no-work';done++;renderBatchList();continue;}
+    // Get config for this student
+    let cfg=getAssignLateConfig(item.assign);
+    const exc=getExceptionConfig(item.assign,item.student.id);if(exc)cfg={...cfg,...exc};
+    const st=item.assign.dueDate?getSubmissionType(item.submitDate,item.assign.dueDate,cfg.lateMax,cfg.graceDays,cfg.graceMax):{type:'ontime',cap:null};
+    // Teacher can always grade; 'beyond' just means score=0 cap but still process
+    if(st.type==='beyond'){item.result={score:0,feedback:'Entrega fuera del período de gracia. Calificación: 0.',breakdown:''};item.finalScore=0;item.subType=st;item.status='done';done++;renderBatchList();continue;}
+    item.status='grading';renderBatchList();
+    const result=await callGradeAPI(item.assign,item.student,item.work);
+    if(result){
+      let finalScore=result.score;
+      if(st.cap!==null&&st.cap!==undefined&&finalScore>st.cap) finalScore=st.cap;
+      item.result={...result,score:finalScore};item.finalScore=finalScore;item.subType=st;item.status='done';
+    } else item.status='error';
+    done++;document.getElementById('batch-bar').style.width=Math.round(done/batchQueue.length*100)+'%';
+    document.getElementById('batch-prog-label').textContent=`${done} de ${batchQueue.length}`;
+    renderBatchList();
+  }
+  document.getElementById('btn-save-batch').style.display='inline-flex';
+  toast(`✅ Calificación lista — ${batchQueue.filter(b=>b.status==='done').length} calificaciones generadas`);
+}
+
+function renderBatchList(){
+  const icons={pending:'⏳',grading:'🔄',done:'✅','no-work':'📭',error:'❌',beyond:'🚫'};
+  document.getElementById('batch-list').innerHTML=batchQueue.map(item=>{
+    const pct=item.result?Math.round(item.result.score/item.assign.maxScore*100):null;
+    const scoreTag=item.result?`<span class="badge ${pct>=80?'badge-green':pct>=60?'badge-amber':'badge-red'}">${item.result.score}/${item.assign.maxScore} (${pct}%)</span>`:
+      item.status==='no-work'?'<span class="badge badge-gray">Sin entrega</span>':
+      item.status==='beyond'?'<span class="badge badge-red">Fuera de período</span>':'';
+    const stTag=item.subType?`<span class="badge badge-gray" style="font-size:10px">${item.subType.label||''}</span>`:'';
+    return `<div class="batch-row"><div class="batch-status">${icons[item.status]||'⏳'}</div><div class="batch-name"><strong>${item.student.name}</strong><br><span class="badge badge-blue">${item.student.group}</span></div><div style="flex:1;padding:0 .5rem;font-size:12px;color:#64748B">${item.work?item.work.slice(0,55)+'…':'Sin trabajo'}</div>${stTag}<div>${scoreTag}</div></div>`;
+  }).join('');
+}
+
+async function saveBatch(){
+  let saved=0;
+  for(const item of batchQueue){
+    if(!item.result)continue;
+    G=G.filter(g=>!(g.studentId===item.student.id&&g.assignmentId===item.assign.id));
+    G.push({id:uid(),studentId:item.student.id,assignmentId:item.assign.id,score:item.result.score,maxScore:item.assign.maxScore,feedback:item.result.feedback,breakdown:item.result.breakdown,submissionType:item.subType?.type||'ontime',submissionLabel:item.subType?.label||'A tiempo',submissionDate:item.submitDate,gradedAt:new Date().toISOString()});
+    saved++;
+  }
+  await stor('aula_grades',G);refreshAll();toast(`✅ ${saved} calificaciones guardadas`);clearBatch();
+}
+function clearBatch(){batchQueue=[];document.getElementById('batch-panel').style.display='none';}
+
+// ══════════════════════════════════════════
+// AI API
+// ══════════════════════════════════════════
+async function callGradeAPI(assign,student,work){
+  const p=`Eres evaluador académico experto. Califica el trabajo según la rúbrica.
+
+MATERIA: ${T.subject}
+TAREA: ${assign.title}
+${assign.description?'DESCRIPCIÓN: '+assign.description:''}
+
+RÚBRICA (${assign.maxScore} puntos máximos):
+${assign.rubric}
+
+TRABAJO DE ${student.name}:
+${work}
+
+Responde ÚNICAMENTE con JSON válido sin texto extra ni backticks:
+{"score":ENTERO_0_A_${assign.maxScore},"feedback":"3-5 oraciones de retroalimentación constructiva para el alumno","breakdown":"Desglose punto por punto según la rúbrica"}`;
+  try{
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:900,messages:[{role:'user',content:p}]})});
+    const data=await resp.json();
+    const text=data.content?.map(c=>c.text||'').join('').replace(/```json|```/g,'').trim();
+    const r=JSON.parse(text);r.score=Math.min(Math.max(Math.round(r.score||0),0),assign.maxScore);return r;
+  }catch(e){console.error(e);toast('Error de IA');return null;}
+}
+
+// ══════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════
+function renderDash(){
+  document.getElementById('st-students').textContent=S.length;
+  document.getElementById('st-assignments').textContent=A.length;
+  document.getElementById('st-grades').textContent=G.length;
+  const avg=G.length?(G.reduce((s,g)=>s+g.score/g.maxScore*100,0)/G.length).toFixed(1)+'%':'—';
+  document.getElementById('st-avg').textContent=avg;
+  const recent=[...G].sort((a,b)=>new Date(b.gradedAt)-new Date(a.gradedAt)).slice(0,6);
+  document.getElementById('dash-recent').innerHTML=recent.length?recent.map(g=>{
+    const s=S.find(x=>x.id===g.studentId),a=A.find(x=>x.id===g.assignmentId);
+    const pct=Math.round(g.score/g.maxScore*100);
+    const typeColors={ontime:'badge-green',late:'badge-amber',grace:'badge-orange',beyond:'badge-red'};
+    const typeLabel={ontime:'✅ A tiempo',late:'⏰ Extemp.',grace:'🕐 Gracia',beyond:'🚫 Fuera'};
+    const ttype=g.submissionType||'ontime';
+    return `<tr><td><strong>${s?s.name:'—'}</strong></td><td>${s?`<span class="badge badge-blue">${s.group}</span>`:'—'}</td><td>${a?a.title:'—'}</td><td><span class="badge ${pct>=80?'badge-green':pct>=60?'badge-amber':'badge-red'}">${g.score}/${g.maxScore} (${pct}%)</span></td><td><span class="badge ${typeColors[ttype]||'badge-gray'}">${typeLabel[ttype]||'—'}</span></td><td style="color:#94A3B8">${new Date(g.gradedAt).toLocaleDateString('es-MX')}</td></tr>`;
+  }).join(''):'<tr><td colspan="6"><div class="empty-state"><div>📊</div><div>Sin calificaciones aún</div></div></td></tr>';
+  renderCharts();
+}
+function renderCharts(){
+  const groups=[...new Set(S.map(s=>s.group))].sort();
+  const ctxG=document.getElementById('chart-groups').getContext('2d');
+  if(chartG)chartG.destroy();
+  chartG=new Chart(ctxG,{type:'bar',data:{labels:groups.length?groups:['Sin grupos'],datasets:[{label:'%',data:groups.length?groups.map(grp=>{const gs=S.filter(s=>s.group===grp),gg=G.filter(g=>gs.find(s=>s.id===g.studentId));return gg.length?Math.round(gg.reduce((a,g)=>a+g.score/g.maxScore*100,0)/gg.length):0;}):[0],backgroundColor:'#3B82F6',borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{min:0,max:100,ticks:{font:{size:11}}},x:{grid:{display:false},ticks:{font:{size:11}}}}}});
+  const bins=[0,0,0,0,0];G.forEach(g=>{const p=g.score/g.maxScore*100;if(p<60)bins[0]++;else if(p<70)bins[1]++;else if(p<80)bins[2]++;else if(p<90)bins[3]++;else bins[4]++;});
+  const ctxD=document.getElementById('chart-dist').getContext('2d');
+  if(chartD)chartD.destroy();
+  chartD=new Chart(ctxD,{type:'doughnut',data:{labels:['<60','60-69','70-79','80-89','90-100'],datasets:[{data:bins,backgroundColor:['#EF4444','#F59E0B','#3B82F6','#10B981','#6366F1'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{font:{size:11},boxWidth:12}}}}});
+}
+
+// ══════════════════════════════════════════
+// REPORTS
+// ══════════════════════════════════════════
+function renderReports(){
+  const fa=document.getElementById('rf-assign')?.value||'',fg=document.getElementById('rf-group')?.value||'',fs=document.getElementById('rf-sem')?.value||'';
+  const filtered=[...G].filter(g=>{
+    if(fa&&g.assignmentId!==fa)return false;
+    const s=S.find(x=>x.id===g.studentId);
+    if(fg&&(!s||s.group!==fg))return false;if(fs&&(!s||s.semester!==fs))return false;return true;
+  }).sort((a,b)=>new Date(b.gradedAt)-new Date(a.gradedAt));
+  document.getElementById('rf-count').textContent=`${filtered.length} registros`;
+  const tb=document.getElementById('reports-tbody');
+  const typeColors={ontime:'badge-green',late:'badge-amber',grace:'badge-orange',beyond:'badge-red'};
+  const typeLabel={ontime:'✅ A tiempo',late:'⏰ Extemp.',grace:'🕐 Gracia',beyond:'🚫 Fuera'};
+  tb.innerHTML=filtered.length?filtered.map(g=>{
+    const s=S.find(x=>x.id===g.studentId),a=A.find(x=>x.id===g.assignmentId);
+    const pct=Math.round(g.score/g.maxScore*100);const ttype=g.submissionType||'ontime';
+    return `<tr><td>${s?s.name:'—'}</td><td>${s?`<span class="badge badge-blue">${s.group}</span>`:'—'}</td><td>${a?a.title:'—'}</td><td><strong>${g.score}</strong></td><td>${g.maxScore}</td><td><span class="badge ${pct>=80?'badge-green':pct>=60?'badge-amber':'badge-red'}">${pct}%</span></td><td><span class="badge ${typeColors[ttype]||'badge-gray'}">${typeLabel[ttype]||'—'}</span></td><td style="color:#94A3B8;white-space:nowrap">${new Date(g.gradedAt).toLocaleDateString('es-MX')}</td></tr>`;
+  }).join(''):'<tr><td colspan="8"><div class="empty-state"><div>📁</div><div>Sin calificaciones</div></div></td></tr>';
+}
+function exportGradesXlsx(){
+  const rows=[['Alumno','N° Control','Grupo','Semestre','Tarea','Calificación','Máximo','%','Tipo entrega','Retroalimentación','Desglose','Fecha']];
+  [...G].sort((a,b)=>new Date(b.gradedAt)-new Date(a.gradedAt)).forEach(g=>{
+    const s=S.find(x=>x.id===g.studentId),a=A.find(x=>x.id===g.assignmentId);
+    rows.push([s?.name||'—',s?.controlNum||'',s?.group||'—',s?.semester||'—',a?.title||'—',g.score,g.maxScore,Math.round(g.score/g.maxScore*100)+'%',g.submissionLabel||'—',g.feedback||'',g.breakdown||'',new Date(g.gradedAt).toLocaleDateString('es-MX')]);
+  });
+  const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[25,15,12,12,30,12,10,10,15,60,60,14].map(w=>({wch:w}));
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Calificaciones');
+  XLSX.writeFile(wb,`AulaIA_${new Date().toISOString().slice(0,10)}.xlsx`);
+}
+
+// ══════════════════════════════════════════
+// SETTINGS
+// ══════════════════════════════════════════
+function fillSettings(){
+  if(!T)return;
+  document.getElementById('cfg-name').value=T.name||'';document.getElementById('cfg-subject').value=T.subject||'';
+  document.getElementById('cfg-email').value=T.email||'';document.getElementById('cfg-phone').value=T.phone||'';
+  document.getElementById('cfg-sem').value=T.semester||'';document.getElementById('cfg-dept').value=T.dept||'';
+  document.getElementById('cfg-late-max').value=T.lateMax||90;document.getElementById('cfg-grace-days').value=T.graceDays||5;document.getElementById('cfg-grace-max').value=T.graceMax||70;
+  document.getElementById('cfg-cmb-key').value=T.callMeBotKey||'';
+  const gcl=document.getElementById('cfg-gclientid');if(gcl)gcl.value=T.googleClientId||'';
+  updateGmailStatus();
+}
+async function saveSettings(){
+  T={...T,
+    name:document.getElementById('cfg-name').value.trim()||T.name,
+    subject:document.getElementById('cfg-subject').value.trim()||T.subject,
+    email:document.getElementById('cfg-email').value.trim(),
+    semester:document.getElementById('cfg-sem').value.trim(),
+    dept:document.getElementById('cfg-dept').value.trim(),
+    lateMax:parseInt(document.getElementById('cfg-late-max').value)||90,
+    graceDays:parseInt(document.getElementById('cfg-grace-days').value)||5,
+    graceMax:parseInt(document.getElementById('cfg-grace-max').value)||70,
+    callMeBotKey:document.getElementById('cfg-cmb-key').value.trim(),
+    googleClientId:(document.getElementById('cfg-gclientid')?.value.trim())||T.googleClientId||''
+  };
+  await stor('aula_teacher',T);
+  document.getElementById('sb-teacher').textContent=T.name;document.getElementById('sb-subject').textContent=T.subject;
+  toast('Configuración guardada');
+}
+async function clearGrades(){if(!confirm('¿Borrar TODAS las calificaciones?'))return;G=[];await stor('aula_grades',G);refreshAll();toast('Calificaciones borradas');}
+async function resetAll(){if(!confirm('¿REINICIAR todo? Exporta respaldo antes.'))return;await Promise.all(['aula_teacher','aula_students','aula_assignments','aula_grades'].map(k=>window.storage.delete(k).catch(()=>{})));sessionStorage.clear();location.reload();}
+
+// BACKUP
+function exportBackup(){
+  const backup={version:'4',exportedAt:new Date().toISOString(),teacher:T,students:S,assignments:A.map(a=>({...a,taskFile:a.taskFile?{name:a.taskFile.name}:null})),grades:G};
+  const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`AulaIA_Respaldo_v4_${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(url);
+  toast('Respaldo exportado');
+}
+function importBackup(input){
+  const file=input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=async e=>{
+    try{
+      const backup=JSON.parse(e.target.result);
+      if(!backup.teacher)return toast('Archivo no válido');
+      if(!confirm(`¿Restaurar respaldo del ${new Date(backup.exportedAt).toLocaleDateString('es-MX')}? Se reemplazarán los datos actuales.`))return;
+      T=backup.teacher;S=backup.students||[];A=backup.assignments||[];G=backup.grades||[];
+      await Promise.all([stor('aula_teacher',T),stor('aula_students',S),stor('aula_assignments',A),stor('aula_grades',G)]);
+      refreshAll();fillSettings();toast('✅ Respaldo restaurado');
+    }catch(ex){toast('Error al leer el respaldo');}
+  };
+  reader.readAsText(file);input.value='';
+}
+
+// ══════════════════════════════════════════
+// POPULATE & REFRESH
+// ══════════════════════════════════════════
+function populateSelects(){
+  const asel=document.getElementById('g-assign');const curA=asel?.value||'';
+  if(asel){asel.innerHTML='<option value="">— Seleccionar tarea —</option>'+A.map(a=>`<option value="${a.id}">${a.title}</option>`).join('');if(curA)asel.value=curA;}
+  const ssel=document.getElementById('g-student');const curS=ssel?.value||'';
+  if(ssel){ssel.innerHTML='<option value="">— Seleccionar alumno —</option>'+[...S].sort((a,b)=>a.name.localeCompare(b.name)).map(s=>`<option value="${s.id}">${s.name} — ${s.group}</option>`).join('');if(curS)ssel.value=curS;}
+  const groups=[...new Set(S.map(s=>s.group))].sort();
+  const gsel=document.getElementById('g-group');if(gsel)gsel.innerHTML='<option value="">— Seleccionar grupo —</option>'+groups.map(g=>`<option value="${g}">${g}</option>`).join('');
+  const sems=[...new Set(S.map(s=>s.semester).filter(Boolean))].sort();
+  ['rf-group','sf-group'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML='<option value="">Todos los grupos</option>'+groups.map(g=>`<option value="${g}">${g}</option>`).join('');});
+  ['rf-sem','sf-sem'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML='<option value="">Todos los semestres</option>'+sems.map(s=>`<option value="${s}">${s}</option>`).join('');});
+  const ra=document.getElementById('rf-assign');if(ra)ra.innerHTML='<option value="">Todas las tareas</option>'+A.map(a=>`<option value="${a.id}">${a.title}</option>`).join('');
+}
+function refreshAll(){renderDash();renderStudents();renderAssignments();renderReports();populateSelects();}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',3200);}
+</script>
+</body>
+</html>
